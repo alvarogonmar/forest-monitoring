@@ -33,6 +33,7 @@ export default function AdminLayout() {
       setSigningOut(false)
     }
   }
+  const realRequests = pathname === '/admin/solicitudes'
   const currentSection = sections.find((section) => section.to === pathname)
 
   return (
@@ -66,10 +67,11 @@ export default function AdminLayout() {
             <p>BOSQUE DE LA PRIMAVERA</p>
             <h1>{currentSection?.title ?? 'Panel administrativo'}</h1>
           </div>
-          <span className="admin-demo-badge">Vista de demostración</span>
+          <span className="admin-demo-badge">{realRequests ? 'Solicitudes reales' : 'Vista de demostración'}</span>
         </header>
         <p className="admin-demo-notice">
-          Datos ficticios para explorar el panel.
+          {realRequests ? 'La recepción confirma el guardado de la solicitud; no significa que haya sido atendida.'
+            : 'Datos ficticios para explorar el panel.'}
         </p>
         <Outlet />
       </main>

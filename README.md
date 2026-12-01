@@ -59,14 +59,15 @@ and validates real persisted receipts; the owner confirmed the basic flow on a
 physical iPhone, receipt restoration and retry after a backend outage. Local
 storage currently uses AsyncStorage; the planned SQLite migration remains pending.
 The API reads public routes and persists help requests in Supabase. The website
-still uses demonstration data. Administrative session endpoints are implemented;
+uses the private API for help requests with automatic refresh; routes, sensor maps and counts still use
+demonstration data. Administrative session endpoints are implemented;
 login/session lifecycle was verified against the live project. A private, paginated
 help-request listing is implemented with automated coverage; the owner verified
 live listing, a second page and denial after session revocation. The web login
 form, session restoration, protected frontend routes, profile navigation and logout
 are connected. The updated browser session flow has simulated-account coverage;
-owner verification of that flow, real dashboard data, hardware ingestion and alert
-processing remain pending.
+the owner also confirmed automatic updates after the phone-to-dashboard check.
+Real sensor/count data, hardware ingestion and alert processing remain pending.
 Receipt confirms storage, not human attendance.
 
 ### 1. Mobile App
@@ -211,8 +212,9 @@ More information is available in the [mobile app README](mobile/README.md).
 
 The public website allows exploring preloaded routes without signing in. The
 administrative dashboard is designed to display sensor points, counts by route,
-and help requests. It currently uses fictional data; the login form and
-administrative routes are a demonstration without real authentication.
+and help requests. Login, session restoration, route protection and logout are
+connected to the API. Requests displays paginated server data with automatic refresh; routes, sensor maps
+and counts still use fictional fixtures.
 
 The website is developed with **React and JavaScript**, using **Vite** for
 development and builds, **React Router** for routing, and **Leaflet with React
@@ -291,18 +293,18 @@ pages and nested routes to share the dashboard layout.
 | -------------------- | -------------------------------------- |
 | `/`                  | Public home page.                      |
 | `/rutas`             | Map and route exploration.             |
-| `/login`             | Login form, currently a demonstration. |
+| `/login`             | Administrator login with session restoration. |
 | `/admin`             | Redirect to `/admin/mapa`.             |
 | `/admin/mapa`        | Demonstration sensor map.              |
 | `/admin/conteos`     | Demonstration counts by route.         |
-| `/admin/solicitudes` | Demonstration received requests.       |
+| `/admin/solicitudes` | Real received requests with pagination.       |
 
 ```mermaid
 flowchart TD
     Site["Website"] --> Home["/ : Home"]
     Site --> Routes["/rutas : Public map"]
     Site --> Login["/login : Login form"]
-    Site --> Panel["/admin : Demonstration dashboard"]
+    Site --> Panel["/admin : Authenticated dashboard"]
     Panel --> Map["/admin/mapa"]
     Panel --> Counts["/admin/conteos"]
     Panel --> Requests["/admin/solicitudes"]
@@ -415,9 +417,11 @@ flowchart LR
 reales; el usuario confirmó el envío desde iPhone, la restauración del recibo y
 el reintento tras reiniciar el backend. El almacenamiento actual usa
 AsyncStorage y la migración a SQLite sigue pendiente. La API consulta rutas y
-guarda solicitudes en Supabase. La web mantiene datos de demostración. Los endpoints
-de sesión administrativa están implementados y se verificó el ciclo real de login
-y cierre. Falta conectar el formulario web, el hardware y las alertas. El recibo acredita
+guarda solicitudes en Supabase. La web ya conecta login, sesión, cierre y listado
+privado de solicitudes con paginación y actualización automática. Se verificó el ciclo real de sesión y el
+endpoint; falta confirmar el recorrido final teléfono → panel con el usuario.
+Rutas, mapa de sensores y conteos conservan datos de demostración; el hardware y
+las alertas siguen pendientes. El recibo acredita
 almacenamiento, no atención humana.
 
 ### 1. Aplicación móvil
@@ -559,8 +563,9 @@ Más información en el [README de la app móvil](mobile/README.md).
 
 La web pública permite explorar rutas precargadas sin iniciar sesión. El panel
 administrativo está diseñado para consultar puntos de sensores, conteos por ruta
-y solicitudes de ayuda. Actualmente utiliza datos ficticios; el formulario de
-login y las rutas administrativas son una demostración sin autenticación real.
+y solicitudes de ayuda. Login, restauración, rutas protegidas y cierre están
+conectados a la API. Solicitudes consulta datos reales con paginación y actualización automática; rutas,
+mapas de sensores y conteos conservan datos ficticios.
 
 La web está desarrollada con **React y JavaScript**, utiliza **Vite** para desarrollo
 y compilación, **React Router** para las rutas y **Leaflet con React Leaflet** para
@@ -639,18 +644,18 @@ páginas y rutas anidadas para compartir el layout del panel.
 | -------------------- | -------------------------------------------------- |
 | `/`                  | Inicio público.                                    |
 | `/rutas`             | Mapa y exploración de rutas.                       |
-| `/login`             | Formulario de acceso, actualmente de demostración. |
+| `/login`             | Acceso de administrador con restauración de sesión. |
 | `/admin`             | Redirección a `/admin/mapa`.                       |
 | `/admin/mapa`        | Mapa de sensores de demostración.                  |
 | `/admin/conteos`     | Conteos por ruta de demostración.                  |
-| `/admin/solicitudes` | Solicitudes recibidas de demostración.             |
+| `/admin/solicitudes` | Solicitudes reales recibidas con paginación.             |
 
 ```mermaid
 flowchart TD
     Site["Sitio web"] --> Home["/ : Inicio"]
     Site --> Routes["/rutas : Mapa público"]
     Site --> Login["/login : Formulario de acceso"]
-    Site --> Panel["/admin : Panel de demostración"]
+    Site --> Panel["/admin : Panel autenticado"]
     Panel --> Map["/admin/mapa"]
     Panel --> Counts["/admin/conteos"]
     Panel --> Requests["/admin/solicitudes"]

@@ -13,9 +13,11 @@ mobile help requests with idempotent receipts. Administrative login/session API
 routes are implemented. The owner verified login, session restoration, logout and
 rejection of a revoked cookie against the live development project. Web login,
 session restoration, protected frontend routes, profile navigation and logout are
-connected. Owner verification of the updated browser flow, real dashboard data,
-device ingestion, occupancy matching, alerts and sensor/count queries remain
-pending. The private help-request list is implemented and covered by
+connected. The web Requests screen queries the private list with pagination and automatic
+refresh through the same authorized endpoint.
+The owner reported successful automatic updates after the phone-to-dashboard
+check. Device ingestion, occupancy matching, alerts and sensor/count queries
+remain pending. The private help-request list is implemented and covered by
 automated tests. The owner verified authenticated listing, a second page and
 rejection of a revoked cookie against the live project. The mobile
 client now has HTTP transport; the owner reported a successful request from a
@@ -245,7 +247,8 @@ silently hide later rows. Each database query has a ten-second timeout.
 
 Files: `routes/admin.js`, `middleware/adminSession.js`,
 `validation/adminHelpRequests.js`, and `repositories/helpRequests.js`.
-No additional migration or frontend change is required for this backend block.
+No additional migration is required. The web Requests screen now consumes this
+endpoint; Map and Counts remain demonstrations.
 Automated tests use temporary local HTTP servers and simulated PostgREST responses;
 they do not write to the live project. The owner also verified the live flow:
 login and session restoration `200`, listing `200` with two first-page items,

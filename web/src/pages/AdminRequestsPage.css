@@ -1,0 +1,45 @@
+.admin-requests-table th[scope='row'] {
+  min-width: 170px;
+  max-width: 250px;
+  overflow-wrap: anywhere;
+}
+
+.admin-requests-table td {
+  min-width: 170px;
+}
+
+.admin-requests-table small {
+  display: block;
+  margin-top: 6px;
+  color: #52645a;
+}
+
+.requests-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.requests-pagination .data-refresh {
+  margin-left: 0;
+}
+
+.requests-live-status {
+  margin: -8px 0 20px;
+  color: #52645a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.requests-refresh-warning {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border: 1px solid #dfc78e;
+  border-radius: 10px;
+  background: #fff7e5;
+  color: #654b1c;
+  line-height: 1.5;
+}

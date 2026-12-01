@@ -6,6 +6,11 @@ relationship with the mobile app and website.
 
 ## Current Status
 
+The owner selected direct Python-to-Supabase ingestion for the initial trusted-team
+prototype. Use [the Claude handoff](../backend/RASPBERRY_CLAUDE_HANDOFF.md) to adapt
+the teammate's existing Raspberry program. The longer-term API ingestion path is
+still pending; the plan below must not be mistaken for an implemented endpoint.
+
 This folder contains documentation; no sensor-reading or transmission program
 has been implemented yet. Installation and execution commands are not available.
 
