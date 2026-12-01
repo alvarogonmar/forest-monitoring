@@ -1,7 +1,7 @@
 # Website and Dashboard — Forest Monitoring
 
-Public website for exploring routes and a demonstration dashboard for viewing
-sensors, counts, and help requests. See the [main README](../README.md) for the
+Public website for exploring routes and an authenticated dashboard. Help requests
+come from the API; sensor maps and counts still use demonstration data. See the [main README](../README.md) for the
 system structure, architecture, technical decisions, and navigation.
 
 ## Requirements
@@ -39,7 +39,8 @@ From `web/`, copy the configuration example:
 cp .env.example .env.local
 ```
 
-Select the scenario using `VITE_DEMO_SCENARIO`:
+Select the scenario for the remaining demo screens using `VITE_DEMO_SCENARIO`
+(this does not affect login or the real help-request list):
 
 | Value | Behavior |
 | --- | --- |
@@ -61,7 +62,7 @@ npm test
 npm run build
 ```
 
-Automated tests check the demo data service and login transport/error handling. To preview the local build after running
+Automated tests check the demo data service, authentication and real-list transport. To preview the local build after running
 `npm run build`:
 
 ```sh
@@ -75,9 +76,17 @@ npm run preview
    A successful login opens the demonstration map dashboard. Verify an incorrect
    password stays on the login screen and shows a generic error. Never share real
    passwords in screenshots or chat.
-3. Review Map, Counts, and Requests; they still contain demonstration data.
-4. Change scenarios to check loading, empty results, and errors.
-5. Review the screens at viewport widths of 360 and 1280 px.
+3. Open Requests and compare the full request ID, original creation time, server
+   receipt time and GPS coordinates with an existing Supabase `help_requests` row.
+   Times are displayed in `America/Mexico_City`. Send a new request from the phone
+   and keep Requests open; confirm it appears automatically within the next refresh
+   cycle with its persisted ID. No page reload or Actualizar click is required.
+4. If more than 20 rows exist, test Siguiente, Anterior and Actualizar. Refresh
+   returns to the first page. Fewer rows correctly leave Siguiente disabled.
+5. Confirm the list reports service failures instead of displaying fictional rows
+   or pretending that storage is empty. Map and Counts still use demo fixtures.
+6. Change scenarios to check loading, empty results, and errors.
+7. Review the screens at viewport widths of 360 and 1280 px.
 
 ## Map Considerations
 
@@ -88,9 +97,9 @@ Keep OpenStreetMap attribution visible and follow its
 
 ## Integration Status
 
-Data comes from the simulated adapter in `src/services/dataService.js`.
-Pages use `useAsyncData` to manage loading, errors, and query cancellation.
-When integrating the API, replace the adapter while preserving its contracts.
+Routes, sensor maps and counts still use `src/services/dataService.js`.
+`AdminRequestsPage.jsx` instead uses `src/services/helpRequestsService.js` to
+query the private API. Pages use `useAsyncData` for loading, errors and cancellation.
 
 `src/services/authService.js` sends login credentials to `POST /api/auth/login`
 with `credentials: "include"` and a 45-second timeout. It preserves the password
@@ -116,14 +125,53 @@ The sidebar logout button remains beside the session information. It posts to
 `/api/auth/logout` with the current CSRF token and clears in-memory session state
 only after server confirmation or an already-expired session. It is not moved to
 the public header. Credentials and tokens are never saved to browser storage.
-The panel continues to use fictional data until its adapter is replaced.
+Map and Counts continue to use fictional data. Requests uses the private API.
 
 Login failures appear above the submit button in a red alert with an icon and
 heading; keyboard focus moves to the alert. Loading text remains a separate status.
 
-Validation: 13 web tests, lint and production build passed. Local browser checks
+Validation: 19 web tests, lint and production build passed. Local browser checks
 using a simulated account covered wrong-password alerts, login, section changes
 without session-loading screens, home navigation, reload restoration, the profile
 link, signed-in login redirects, logout and rejection of direct panel access after
 logout. These checks do not use the real database. The owner reported real browser
 login working; the updated navigation flow remains to be confirmed with that account.
+
+## Live Help Requests
+
+`GET /api/admin/help-requests?limit=20` is sent with the session cookie, no browser
+cache and a 15-second timeout. No Supabase credentials are exposed in the browser.
+The screen displays full UUIDs, original creation and server reception timestamps,
+coordinates and GPS accuracy when available. Receiving a request confirms storage,
+not human attendance. The header distinguishes this screen from the demo sections.
+
+Anterior and Siguiente use the server's opaque cursor with a fixed page size of
+20. Actualizar starts again at the newest page. Page changes and retries cancel
+in-flight reads; stale responses cannot overwrite a newer page. The navigation
+reports the current page and the number of rows on that page, not a global total.
+The visible list is loaded on entry and refreshed automatically five seconds after
+the previous request completes. Slow reads never overlap. Polling pauses while the
+document is hidden, refreshes on return and stops when leaving Requests. This uses
+the existing authenticated API; it does not use Supabase realtime subscriptions.
+Current pagination is preserved: new arrivals appear on the first page; later
+pages continue reading below their own cursor until the user returns to page one.
+
+Empty data and errors are distinct. There is no demo fallback. Malformed responses
+are rejected, and API `401`/`403` triggers a session check: expired/revoked sessions
+return to login, and removed permissions block access. Initial failures show an error with Reintentar and also retry automatically. If
+a later refresh fails, the existing rows remain visible with a stale-data warning
+and their last successful query time; they are replaced only after a successful
+read. Authentication failures discard the visible data and stop automatic reads
+while session access is rechecked. Backend date filters exist but are not exposed in this UI yet.
+
+Local browser checks with 21 fictional API rows verified first/next/previous pages,
+refresh from page two, empty data, service failure and recovery, and login redirection
+when another tab logs out. These checks did not read or write the live database.
+The owner subsequently reported that automatic updates worked after being asked
+to send a request from the iPhone with the first dashboard page open.
+
+Automatic-refresh browser validation used a simulated API: a new third request
+appeared without a click, a subsequent `503` retained those three rows with a
+warning, and the next successful read removed the warning and displayed four rows.
+The 19 web tests, lint and production build passed. The owner subsequently confirmed the automatic-update flow worked; an exact
+live latency measurement and live failure scenarios were not reported.
