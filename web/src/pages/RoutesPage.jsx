@@ -34,8 +34,8 @@ export default function RoutesPage() {
           <p>Recorridos de demostración</p>
 
           <ul className="routes-list">
-            {routes.map((route) => (
-              <li key={route.id}>
+            {routes.map((route, index) => (
+              <li key={route.id} style={{ '--motion-delay': `${Math.min(index, 6) * 70}ms` }}>
                 <button
                   type="button"
                   className="route-card"
@@ -79,7 +79,9 @@ export default function RoutesPage() {
           )}
         </aside>
 
-        <RoutesMap routes={routes} selectedId={selectedRoute?.id ?? null} onSelect={setSelectedId} />
+        <div className="routes-map-reveal">
+          <RoutesMap routes={routes} selectedId={selectedRoute?.id ?? null} onSelect={setSelectedId} />
+        </div>
       </div>}
     </main>
   )

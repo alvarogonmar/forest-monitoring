@@ -101,9 +101,6 @@ a.admin-access[aria-current='page'] {
     padding: 16px;
   }
 
-  .admin-access {
-    width: 100%;
-  }
 }
 
 .profile-access {
@@ -131,4 +128,69 @@ a.admin-access[aria-current='page'] {
 
 .profile-access-loading {
   opacity: 0.65;
+}
+
+.access-mobile-label, .admin-access-icon { display: none; }
+.profile-access-icon { display: inline-flex; position: relative; }
+.session-status-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #edf2e9;
+  border-radius: 50%;
+  background: #39734d;
+}
+
+@media (max-width: 800px) {
+  .site-header-inner { column-gap: 12px; row-gap: 12px; }
+  .site-header .access-desktop-label { display: none; }
+  .site-header .access-mobile-label { display: inline; }
+  .site-header .admin-access-icon { display: inline-flex; }
+  .site-header .admin-access, .site-header .profile-access {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 8px;
+    width: auto;
+    min-width: 108px;
+    min-height: 44px;
+    height: 44px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .site-header .admin-access { background: transparent; }
+  .site-header .admin-access[aria-current='page'] { background: #153e32; }
+  .site-header .profile-access { background: #e7f0e2; border-color: #b6cbb4; }
+  .site-header .profile-access-loading { background: #f0f3ed; border-color: #d2dcd0; }
+  .site-header .admin-access svg, .site-header .profile-access svg { width: 19px; height: 19px; }
+  .site-header .session-status-dot {
+    display: block;
+    position: absolute;
+    right: -3px;
+    bottom: -2px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid #e7f0e2;
+    border-radius: 50%;
+    background: #39734d;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-header .forest-brand { gap: 9px; }
+  .site-header .forest-brand svg { width: 38px; height: 36px; }
+  .site-header .forest-brand span { font-size: 18px; }
+}
+
+@media (max-width: 360px) {
+  .site-header .forest-brand { gap: 8px; }
+  .site-header .forest-brand svg { width: 32px; }
+  .site-header .forest-brand span { font-size: 17px; }
+  .site-header .admin-access, .site-header .profile-access { min-width: 104px; padding-inline: 10px; }
 }

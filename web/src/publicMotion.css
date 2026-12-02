@@ -1,0 +1,118 @@
+@keyframes public-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes public-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Only entrances use transforms; Leaflet's map container is faded, never moved. */
+.site-header { animation: public-fade 400ms ease-out both; }
+.home-hero { animation: public-fade 600ms ease-out both; }
+.home-hero-content > * {
+  animation: public-rise 700ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.home-hero-content > :nth-child(1) { animation-delay: 70ms; }
+.home-hero-content > :nth-child(2) { animation-delay: 150ms; }
+.home-hero-content > :nth-child(3) { animation-delay: 230ms; }
+.home-hero-content > :nth-child(4) { animation-delay: 310ms; }
+
+.visit-tips [data-reveal].is-revealed {
+  animation: public-rise 650ms cubic-bezier(.22, 1, .36, 1) var(--motion-delay, 0ms) both;
+}
+
+.routes-page > .routes-breadcrumb,
+.routes-page > h1,
+.routes-page > .routes-description,
+.routes-page .routes-sidebar,
+.routes-page .routes-list > li {
+  animation: public-rise 600ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.routes-page > h1 { animation-delay: 60ms; }
+.routes-page > .routes-description { animation-delay: 120ms; }
+.routes-page .routes-sidebar { animation-delay: 60ms; }
+.routes-page .routes-list > li { animation-delay: calc(100ms + var(--motion-delay, 0ms)); }
+.routes-page > .data-state { animation: public-fade 250ms ease-out both; }
+.routes-map-reveal { min-width: 0; animation: public-fade 650ms ease-out 140ms both; }
+
+.login-photo { animation: public-fade 600ms ease-out both; }
+.login-photo > p,
+.login-content > .login-eyebrow,
+.login-content > h1,
+.login-content > .login-note,
+.login-content > form,
+.login-content > .login-back {
+  animation: public-rise 600ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.login-photo > p { animation-delay: 100ms; }
+.login-content > .login-eyebrow { animation-delay: 40ms; }
+.login-content > h1 { animation-delay: 90ms; }
+.login-content > .login-note { animation-delay: 140ms; }
+.login-content > form { animation-delay: 190ms; }
+.login-content > .login-back { animation-delay: 240ms; }
+.login-error { animation: public-fade 180ms ease-out both; }
+
+/* Reveal focused form controls without cancelling/restarting their animation. */
+.login-content > form:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.admin-access, .profile-access, .login-submit {
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+.login-submit > span { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
+.login-field input, .login-password { transition: border-color 180ms ease, box-shadow 180ms ease; }
+
+.home-cta {
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+.home-cta > span { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
+.site-nav a { transition: color 180ms ease, border-color 180ms ease; }
+.route-card {
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+.routes-reset { transition: background-color 180ms ease, border-color 180ms ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .home-cta:hover { background: #fff; box-shadow: 0 6px 20px #051b2330; }
+  .home-cta:hover > span { transform: translateX(5px); }
+  .route-card:hover { box-shadow: 0 5px 14px #153e3210; }
+  .routes-reset:hover { background: #edf2e9; }
+  .login-submit:not(:disabled):hover > span { transform: translateX(4px); }
+}
+
+/* Focusing a control makes its content immediate, even during an entrance. */
+.home-hero-content > :focus-within,
+.visit-tips [data-reveal]:focus-within {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .home-hero,
+  .home-hero-content > *,
+  .visit-tips [data-reveal].is-revealed,
+  .routes-page > .routes-breadcrumb,
+  .routes-page > h1,
+  .routes-page > .routes-description,
+  .routes-page .routes-sidebar,
+  .routes-page .routes-list > li,
+  .routes-page > .data-state,
+  .routes-map-reveal,
+  .login-photo,
+  .login-photo > p,
+  .login-content > .login-eyebrow,
+  .login-content > h1,
+  .login-content > .login-note,
+  .login-content > form,
+  .login-content > .login-back,
+  .login-error { animation: none; }
+
+  .home-cta, .home-cta > span, .site-nav a, .route-card, .routes-reset { transition: none; }
+  .home-cta:hover > span, .route-card:hover { transform: none; }
+  .admin-access, .profile-access, .login-submit, .login-submit > span,
+  .login-field input, .login-password { transition: none; }
+  .login-submit:not(:disabled):hover > span { transform: none; }
+}
