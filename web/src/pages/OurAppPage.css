@@ -1,0 +1,81 @@
+.our-app-page { overflow: clip; background: #fafbf6; color: #153e32; }
+.our-app-intro {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  min-height: calc(100svh - var(--public-header-height, 0px));
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 36px 24px 20px;
+  text-align: center;
+}
+.our-app-intro-copy > *, .our-app-scroll-hint { animation: public-rise 3000ms cubic-bezier(.22, 1, .36, 1) both; }
+.our-app-intro-copy > :nth-child(2) { animation-delay: 60ms; }
+.our-app-intro-copy > :nth-child(3) { animation-delay: 120ms; }
+.our-app-scroll-hint { animation-delay: 180ms; }
+.our-app-eyebrow { margin: 0 0 24px; color: #607957; font-size: 10px; line-height: 1.7; font-weight: 700; letter-spacing: .19em; }
+.our-app-intro h1 { margin: 0; font-family: Georgia, serif; font-size: clamp(52px, 7.5vw, 102px); line-height: 1.03; font-weight: 400; letter-spacing: -.055em; }
+.our-app-intro h1 em { font-weight: 400; color: #617d53; }
+.our-app-intro-copy > p:not(.our-app-eyebrow) { margin: 26px 0 0; color: #687b6c; font-size: 16px; line-height: 1.9; }
+.our-app-scroll-hint { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; color: #73816c; font-size: 11px; }
+.our-app-scroll-hint > span:first-child { width: 5px; height: 5px; border-radius: 50%; background: #809369; }
+.our-app-scroll-hint > span:last-child { font-size: 18px; }
+.app-story { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 90px; max-width: 1120px; min-height: 820px; margin: 0 auto; padding: 85px 40px; }
+.app-story:first-child { min-height: 0; padding-top: 0; }
+.app-story:first-child .app-story-visual { padding-top: 0; }
+.app-story--reverse .app-story-visual { grid-column: 2; grid-row: 1; }
+.app-story--reverse .app-story-copy { grid-column: 1; grid-row: 1; }
+.app-story-visual { display: flex; flex-direction: column; align-items: center; position: relative; min-width: 0; margin: 0; padding: 20px 0; }
+.app-story-phone { position: relative; z-index: 1; opacity: var(--scene-visibility, 1); transform: translate3d(0, var(--phone-y, 0px), 0) rotate(var(--phone-tilt, -3deg)) scale(var(--phone-scale, 1)); will-change: transform, opacity; }
+.app-story-glow { position: absolute; top: 15%; left: 50%; width: 390px; max-width: 110%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, #e2ead3 0%, #edf2e4 48%, transparent 72%); }
+.app-story-glow--sending { background: radial-gradient(circle, #f0e7d5 0%, #f8f2e5 48%, transparent 72%); }
+.app-story-glow--confirmed { background: radial-gradient(circle, #dcebdc 0%, #edf5e8 48%, transparent 72%); }
+.app-story-visual figcaption { margin-top: 30px; color: #71806b; font-size: 10px; letter-spacing: .05em; opacity: var(--scene-visibility, 1); }
+.app-story-copy { position: relative; opacity: var(--scene-visibility, 1); transform: translateY(var(--copy-y, 0px)); }
+.app-story-number { position: absolute; top: -130px; left: -10px; font: 400 160px/.9 Georgia, serif; color: #edf0e5; pointer-events: none; z-index: 0; }
+.app-story-copy > .our-app-eyebrow { position: relative; margin-bottom: 22px; }
+.app-story-copy h2 { position: relative; margin: 0; font: 400 clamp(34px, 3.7vw, 49px)/1.12 Georgia, serif; letter-spacing: -.035em; }
+.app-story-description { margin: 26px 0; max-width: 420px; color: #617365; font-size: 15px; line-height: 1.95; }
+.app-story-detail { display: flex; align-items: flex-start; gap: 12px; max-width: 420px; padding-top: 20px; border-top: 1px solid #dfe5d7; }
+.app-story-detail-mark { color: #75905f; font-size: 17px; line-height: 1.6; }
+.app-story-detail p { margin: 0; color: #73816e; font-size: 12px; line-height: 1.9; }
+.app-story-detail--receipt p { color: #526b58; }
+.app-story-tag { display: inline-block; margin-top: 24px; padding: 7px 11px; border-radius: 999px; background: #edf2e5; color: #617a52; font-size: 10px; }
+.our-app-availability { padding: 86px 24px 60px; text-align: center; background: #153e32; color: #f7f8ef; }
+.our-app-availability .our-app-eyebrow { color: #b8cca3; }
+.our-app-availability h2 { margin: 0; font: 400 clamp(34px, 5vw, 59px)/1.12 Georgia, serif; letter-spacing: -.035em; }
+.our-app-availability > p:not(.our-app-eyebrow) { margin: 22px 0 30px; color: #cad6c9; font-size: 14px; line-height: 1.8; }
+.our-app-stores { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.our-app-store { display: flex; align-items: center; gap: 12px; min-width: 172px; padding: 12px 18px; border: 1px solid #6a806b; border-radius: 12px; text-align: left; }
+.our-app-store > svg { width: 26px; height: 26px; }
+.our-app-store small { display: block; margin-bottom: 3px; color: #bfcebb; font-size: 9px; }
+.our-app-store strong { font-size: 17px; font-weight: 500; }
+.our-app-prototype { display: block; margin-top: 20px; color: #adc2a5; font-size: 10px; line-height: 1.8; }
+.our-app-back { display: inline-block; margin-top: 44px; color: #d5dfd0; font-size: 12px; text-decoration: none; padding: 10px; }
+.our-app-back:focus-visible { outline: 3px solid #b8cca3; outline-offset: 3px; border-radius: 5px; }
+@media (max-width: 900px) {
+  .app-story { gap: 38px; padding-inline: 28px; }
+  .app-story-copy h2 { font-size: 36px; }
+}
+@media (max-width: 700px) {
+  .our-app-intro { padding: 32px 22px 20px; }
+  .our-app-intro h1 { font-size: clamp(48px, 12vw, 70px); }
+  .our-app-intro-copy > p:not(.our-app-eyebrow) { font-size: 14px; }
+  .app-story { grid-template-columns: minmax(0, 1fr); gap: 32px; min-height: 0; padding: 65px 24px 90px; }
+  .app-story--reverse .app-story-visual, .app-story--reverse .app-story-copy { grid-column: auto; grid-row: auto; }
+  .app-story-visual { padding: 0; }
+  .app-story-copy { max-width: 430px; width: 100%; justify-self: center; }
+  .app-story-number { top: -55px; left: auto; right: 0; font-size: 100px; }
+  .app-story-copy h2 { font-size: clamp(32px, 8.5vw, 42px); }
+  .app-story-description { font-size: 14px; line-height: 1.9; margin: 20px 0; }
+  .app-story-visual figcaption { margin-top: 26px; }
+  .our-app-availability { padding-block: 66px 40px; }
+}
+@media (max-width: 360px) {
+  .app-story { padding-inline: 20px; }
+  .app-story-phone { zoom: .88; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .our-app-intro-copy > *, .our-app-scroll-hint { animation: none; }
+  .app-story-phone, .app-story-copy { opacity: 1; transform: none; will-change: auto; }
+}
