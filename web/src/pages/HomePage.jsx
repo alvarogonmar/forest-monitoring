@@ -1,5 +1,5 @@
 import forestImage from '../assets/forest.png'
-import VisitTips from '../components/VisitTips.jsx'
+import AppPreview from '../components/AppPreview.jsx'
 import { Link } from 'react-router'
 
 
@@ -32,7 +32,7 @@ export default function HomePage() {
         </Link>
         </div>
       </section>
-      <VisitTips />
+      <AppPreview />
     </main>
   )
 }

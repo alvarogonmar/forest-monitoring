@@ -299,6 +299,7 @@ pages and nested routes to share the dashboard layout.
 | `/admin/conteos`     | Demonstration counts by route.         |
 | `/admin/solicitudes` | Real received requests with pagination.       |
 | `/admin/ambiente` | Latest environmental readings and paginated history. |
+| `/nuestra-app` | Mobile app walkthrough with scroll-linked phone illustrations. |
 
 ```mermaid
 flowchart TD
@@ -651,6 +652,7 @@ páginas y rutas anidadas para compartir el layout del panel.
 | `/admin/conteos`     | Conteos por ruta de demostración.                  |
 | `/admin/solicitudes` | Solicitudes reales recibidas con paginación.             |
 | `/admin/ambiente` | Últimas lecturas ambientales e historial paginado. |
+| `/nuestra-app` | Presentación de la app con teléfonos animados al hacer scroll. |
 
 ```mermaid
 flowchart TD

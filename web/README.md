@@ -266,8 +266,8 @@ owner's live phone verification remain manual checks.
 ## Public Page Motion
 
 Inicio and Rutas use lightweight CSS opacity/translation entrances without an
-animation dependency. Hero text and the Explore link enter in sequence. Visit
-headings/cards reveal once when entering the viewport via an IntersectionObserver;
+animation dependency. Hero text and the Explore link enter in sequence. The app
+preview reveals once when entering the viewport via an IntersectionObserver;
 without that API the content remains visible. Route headings, asynchronously
 loaded cards animate when mounted. Selected-route details update immediately
 without fading or sliding when switching trails. Both the header's
@@ -281,8 +281,8 @@ entrance animation so it can be used immediately. These effects do not alter
 API requests, loading/error states or administrator workflows.
 
 Validation: 26 web tests, lint, build and diff whitespace checks passed. Browser
-checks verified staggered hero/card timings, both routes entry points, all five
-visit reveal elements, selection/details and the untransformed map wrapper.
+checks verified staggered hero/card timings, both routes entry points,
+selection/details and the untransformed map wrapper.
 The 390 px Routes layout had no horizontal page overflow. Reduced-motion CSS is
 implemented; a device with that preference enabled remains a manual check.
 
@@ -310,17 +310,37 @@ new login effects. Lint/build passed; browser checks covered desktop and 390 px
 entry, input focus, password visibility and leaving the form without a fade replay.
 No real login credentials were submitted during these checks.
 
-## Planned App Showcase (Not Implemented)
+## Nuestra App Showcase
 
-Replace Tu visita with Nuestra app when the owner resumes this work. The section
-would introduce the mobile app with the headline “El bosque, contigo en cada
-recorrido”, a short description about exploring routes and sending help requests,
-and two or three real app screenshots in phone frames. Desktop would pair text
-and screenshots; mobile would stack them. App Store / Google Play links should
-point to actual listings when available; until then use a clearly labeled
-Próximamente presentation rather than a working download claim. Screenshots,
-store links and any prototype-access instructions remain to be supplied/confirmed.
-The current visit section stays in place for now.
+The public menu links to `/nuestra-app`. Home replaces the former Tu visita tips
+with an app preview and Conoce nuestra app link. The standalone page tells three
+steps: press the red help button, wait while date/time/location are sent, then
+confirm the persisted receipt. Receipt copy matches the actual mobile contract:
+it does not claim that a request was attended or help is on the way.
+
+`AppPhone` renders decorative phone frames with camera/island, side buttons,
+screen illustrations and shadows. The screens are based on the actual mobile
+states and explicitly labeled Vista ilustrativa; they are not real screenshots
+or interactive help buttons. Real screenshots remain a future replacement.
+Store badges are noninteractive and labeled Próximamente; no store URL or working
+download is fabricated.
+
+The three scenes alternate left/right on desktop and stack on mobile. Their
+opacity, translation, scale and tilt depend on their current viewport position,
+using passive scroll events coalesced through requestAnimationFrame. Scrolling
+up restores the same position-based frame; the animation is not a one-shot
+observer reveal. No wheel/touch events are intercepted. Cleanup cancels queued
+frames and removes listeners; reduced-motion changes show static content. Base
+CSS remains visible if the scroll hook cannot run. Public navigation resets to
+the top when changing pages without a hash, including the preview link below
+the fold.
+
+Validation: 29 web tests passed, including motion bounds, entrance/exit, reverse
+tilt and position restoration. Lint, build and whitespace checks passed. Browser
+checks covered the Home preview, both new links, all three scenes, down/up scroll
+restoration, and layouts at desktop, 390 and 320 px without horizontal overflow.
+The mocked API used only fictional sessions; no Supabase records or mobile code
+were modified. Actual reduced-motion device review remains a manual check.
 
 ## Administrative Motion and Mobile Account
 

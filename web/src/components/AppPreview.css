@@ -1,0 +1,27 @@
+.app-preview { overflow: hidden; background: #eff3e7; color: #153e32; }
+.app-preview-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; max-width: 1150px; margin: 0 auto; padding: 82px 40px 64px; }
+.app-preview-eyebrow { margin: 0 0 24px; color: #657c54; font-size: 10px; font-weight: 700; letter-spacing: .2em; }
+.app-preview-copy h2 { margin: 0; font: 400 clamp(34px, 4.1vw, 52px)/1.12 Georgia, serif; letter-spacing: -.035em; }
+.app-preview-copy h2 em { color: #667f54; font-weight: 400; }
+.app-preview-copy > p:not(.app-preview-eyebrow) { max-width: 380px; margin: 24px 0 28px; color: #617365; font-size: 14px; line-height: 1.9; }
+.app-preview-link { display: inline-flex; align-items: center; gap: 25px; padding: 14px 20px; border-radius: 10px; background: #153e32; color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; transition: background-color 180ms ease; }
+.app-preview-link:hover { background: #2b5742; }
+.app-preview-link:focus-visible { outline: 3px solid #39734d; outline-offset: 4px; }
+.app-preview-copy > small { display: block; margin-top: 16px; color: #7b8971; font-size: 10px; line-height: 1.8; }
+.app-preview-phones { position: relative; height: 470px; min-width: 0; }
+.app-preview-device { position: absolute; top: 0; transform-origin: top left; }
+.app-preview-device--back { left: calc(50% - 50px); top: 28px; transform: scale(.69) rotate(8deg); }
+.app-preview-device--front { left: calc(50% - 185px); transform: scale(.74) rotate(-7deg); }
+.app-preview-caption { position: absolute; bottom: 0; width: 100%; text-align: center; color: #8a9680; font-size: 9px; }
+.app-preview [data-reveal].is-revealed { animation: public-rise 650ms cubic-bezier(.22, 1, .36, 1) both; }
+@media (max-width: 760px) {
+  .app-preview-inner { grid-template-columns: minmax(0, 1fr); gap: 46px; padding: 52px 24px 30px; }
+  .app-preview-copy { max-width: 480px; justify-self: center; width: 100%; }
+  .app-preview-phones { width: 100%; max-width: 440px; justify-self: center; height: 430px; }
+  .app-preview-device--front { left: calc(50% - 160px); transform: scale(.66) rotate(-7deg); }
+  .app-preview-device--back { left: calc(50% - 35px); transform: scale(.61) rotate(8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-preview [data-reveal].is-revealed { animation: none; }
+  .app-preview-link { transition: none; }
+}

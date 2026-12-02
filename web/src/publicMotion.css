@@ -19,10 +19,6 @@
 .home-hero-content > :nth-child(3) { animation-delay: 230ms; }
 .home-hero-content > :nth-child(4) { animation-delay: 310ms; }
 
-.visit-tips [data-reveal].is-revealed {
-  animation: public-rise 650ms cubic-bezier(.22, 1, .36, 1) var(--motion-delay, 0ms) both;
-}
-
 .routes-page > .routes-breadcrumb,
 .routes-page > h1,
 .routes-page > .routes-description,
@@ -84,8 +80,7 @@
 }
 
 /* Focusing a control makes its content immediate, even during an entrance. */
-.home-hero-content > :focus-within,
-.visit-tips [data-reveal]:focus-within {
+.home-hero-content > :focus-within {
   animation: none;
 }
 
@@ -93,7 +88,6 @@
   .site-header,
   .home-hero,
   .home-hero-content > *,
-  .visit-tips [data-reveal].is-revealed,
   .routes-page > .routes-breadcrumb,
   .routes-page > h1,
   .routes-page > .routes-description,

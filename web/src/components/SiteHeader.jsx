@@ -33,7 +33,7 @@ export default function SiteHeader() {
             Rutas
         </NavLink>
 
-        <a href="/#visita">Tu visita</a>
+        <NavLink to="/nuestra-app" className={({ isActive }) => isActive ? 'site-nav-active' : ''}>Nuestra app</NavLink>
         </nav>
 
         {checking ? (
