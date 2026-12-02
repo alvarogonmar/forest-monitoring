@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { helpRequestsService } from '../services/helpRequestsService.js'
 import { useSession } from '../auth/sessionContext.js'
 import useAsyncData from '../hooks/useAsyncData.js'
@@ -14,6 +14,7 @@ const statusOptions = [
 ]
 
 function RequestStatus({ request, onSaved, onRefresh }) {
+  const controlId = useId()
   const { session, retry: checkSession } = useSession()
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState(null)
@@ -47,18 +48,72 @@ function RequestStatus({ request, onSaved, onRefresh }) {
 
   return (
     <div className={`request-status request-status--${request.status}`} aria-busy={saving}>
-      <label className="request-status-label" htmlFor={`status-${request.id}`}>Estado</label>
-      <select id={`status-${request.id}`} value={request.status} onChange={changeStatus}
+      <label className="request-status-label" htmlFor={controlId}>Estado</label>
+      <select id={controlId} value={request.status} onChange={changeStatus}
         disabled={saving} aria-label={`Estado de la solicitud ${request.id}`}
-        aria-describedby={`status-feedback-${request.id}`}>
+        aria-describedby={`${controlId}-feedback`}>
         {statusOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
-      <span id={`status-feedback-${request.id}`} className={feedback?.error ? 'request-status-error' : 'request-status-feedback'}
+      <span id={`${controlId}-feedback`} className={feedback?.error ? 'request-status-error' : 'request-status-feedback'}
         role={feedback?.error ? 'alert' : 'status'}>
         {saving ? 'Guardando…' : feedback?.message ?? 'Selecciona para cambiar'}
       </span>
     </div>
   )
+}
+
+function RequestFolio({ id }) {
+  const [copied, setCopied] = useState(false)
+  const [manualCopy, setManualCopy] = useState(false)
+  const input = useRef(null)
+  useEffect(() => {
+    if (manualCopy) input.current?.select()
+  }, [manualCopy])
+
+  async function copyFolio() {
+    try {
+      await navigator.clipboard.writeText(id)
+      setCopied(true)
+      setManualCopy(false)
+    } catch {
+      // LAN previews may use HTTP, where the Clipboard API is unavailable.
+      setManualCopy(true)
+    }
+  }
+  return <div className="request-card-folio">
+    <span>Folio <code>{id.slice(0, 8).toUpperCase()}</code></span>
+    <button type="button" onClick={copyFolio} aria-label={`Copiar folio completo ${id}`}>
+      {copied ? 'Copiado' : 'Copiar folio'}
+    </button>
+    {manualCopy && <label className="request-manual-copy">Selecciona y copia el folio completo
+      <input ref={input} readOnly value={id} onFocus={event => event.target.select()} />
+    </label>}
+    {copied && <span className="request-copy-confirmation" role="status">Folio completo copiado.</span>}
+  </div>
+}
+
+function RequestCard({ request, onSaved, onRefresh }) {
+  return <li>
+    <article className="request-card" aria-label={`Solicitud ${request.id.slice(0, 8).toUpperCase()}`}>
+      <div className="request-card-heading">
+        <span className={`request-type request-type--${request.source}`}>{request.source === 'fixed_button' ? 'Botón SOS' : 'Celular'}</span>
+        <time dateTime={request.createdAt}>{dateFormat.format(new Date(request.createdAt))}</time>
+      </div>
+      <RequestFolio id={request.id} />
+      <RequestStatus request={request} onSaved={onSaved} onRefresh={onRefresh} />
+      <details className="request-card-details">
+        <summary>Ver detalles</summary>
+        <dl>
+          <div><dt>Folio completo</dt><dd><code>{request.id}</code></dd></div>
+          {request.source === 'fixed_button' && <div><dt>Botón</dt><dd>{request.buttonId}</dd></div>}
+          <div><dt>Recibida en el servidor</dt><dd>{dateFormat.format(new Date(request.receivedAt))}</dd></div>
+          <div><dt>Coordenadas</dt><dd>{request.coordinates.latitude.toFixed(6)}, {request.coordinates.longitude.toFixed(6)}</dd></div>
+          <div><dt>Precisión GPS</dt><dd>{request.coordinates.accuracy === null ? 'No disponible' : `±${request.coordinates.accuracy} m`}</dd></div>
+          <div><dt>Ubicación capturada</dt><dd>{dateFormat.format(new Date(request.coordinates.capturedAt))}</dd></div>
+        </dl>
+      </details>
+    </article>
+  </li>
 }
 
 function RequestsTablePage({ cursor, pageNumber, onNext, onPrevious, onRefresh }) {
@@ -79,15 +134,19 @@ function RequestsTablePage({ cursor, pageNumber, onNext, onPrevious, onRefresh }
 
   return (
     <>
-      <div className="admin-toolbar">
-        <span>Solicitudes recibidas</span>
+      <div className="admin-toolbar requests-toolbar">
+        <span className="requests-desktop-title">Solicitudes recibidas</span>
+        <h1 className="requests-mobile-title">Solicitudes</h1>
         <button className="data-refresh" type="button" onClick={onRefresh} disabled={loading}>
           Actualizar
         </button>
       </div>
+      <p className="requests-mobile-notice">Recibida no significa atendida.</p>
       <p className="requests-live-status">
-        Actualización automática cada 5 segundos.
-        {resource.updatedAt && ` Última actualización: ${resource.updatedAt.toLocaleTimeString('es-MX', { timeZone: 'America/Mexico_City' })}`}
+        <span className="requests-refresh-description">Actualización automática cada 5 segundos. </span>
+        {resource.updatedAt && `Actualizado: ${resource.updatedAt.toLocaleTimeString('es-MX', {
+          timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false,
+        })}`}
       </p>
       {resource.status === 'success' && resource.error && (
         <div className="requests-refresh-warning" role="status">
@@ -103,7 +162,12 @@ function RequestsTablePage({ cursor, pageNumber, onNext, onPrevious, onRefresh }
         <DataState status={resource.status} emptyMessage={pageNumber === 1
           ? 'Todavía no hay solicitudes recibidas.' : 'No hay solicitudes en esta página.'} />
       ) : (
-        <section className="admin-card">
+        <>
+        <ul className="requests-mobile-list" aria-label="Solicitudes recibidas">
+          {requests.map(request => <RequestCard key={request.id} request={request}
+            onSaved={onStatusSaved} onRefresh={resource.refresh} />)}
+        </ul>
+        <section className="admin-card requests-desktop-list">
           <div className="admin-table-wrapper" tabIndex={0} role="region" aria-label="Tabla de solicitudes recibidas">
             <table className="admin-table admin-requests-table">
               <caption>Más recientes primero por recepción. Fechas y horas del centro de México.</caption>
@@ -142,12 +206,13 @@ function RequestsTablePage({ cursor, pageNumber, onNext, onPrevious, onRefresh }
             </table>
           </div>
         </section>
+        </>
       )}
       <nav className="requests-pagination" aria-label="Páginas de solicitudes">
         <button className="data-refresh" type="button" onClick={onPrevious} disabled={loading || pageNumber === 1}>
           Anterior
         </button>
-        <span role="status">Página {pageNumber}{resource.status === 'success' ? ` · ${requests.length} ${requests.length === 1 ? 'solicitud' : 'solicitudes'}` : ''}</span>
+        <span role="status">Página {pageNumber}<span className="requests-page-count">{resource.status === 'success' ? ` · ${requests.length} ${requests.length === 1 ? 'solicitud' : 'solicitudes'}` : ''}</span></span>
         <button className="data-refresh" type="button" onClick={() => onNext(resource.data.nextCursor)}
           disabled={loading || resource.status !== 'success' || !resource.data.nextCursor}>
           Siguiente

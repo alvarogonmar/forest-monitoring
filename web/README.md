@@ -235,3 +235,30 @@ The 390 px layout has no page-wide horizontal overflow; history can scroll
 inside its region. A separate read-only Supabase query confirmed two existing
 measurements with both types present. Live browser verification with the owner's
 account is still pending. No rows were inserted by this implementation.
+
+## Mobile Administrative Layout
+
+At widths up to 900 px, the sidebar becomes a compact sticky header with a Menú
+button. Its disclosure contains navigation, account information, logout and the
+public-site link. The button reports its expanded state, selecting a section
+closes the menu, and Escape closes it and returns focus to the toggle. Desktop
+navigation remains visible.
+
+Requests uses cards at the same breakpoint (one column up to 600 px, two above),
+while larger screens retain the existing table. Cards show type, creation date,
+an abbreviated folio, and the editable state. Ver detalles expands the full UUID,
+button identifier when relevant, server receipt time, coordinates, GPS accuracy
+and location capture time. Copiar folio always copies the full UUID; when the
+Clipboard API is unavailable or denied (such as an HTTP LAN preview), a selectable
+read-only field provides manual copying instead. All data comes from the same
+six-row API page, and pagination, polling and status writes retain their existing
+contracts. The hidden view is excluded from the accessibility tree; status controls
+use unique IDs across both renderings.
+
+Validation: all 26 web tests, lint and production build passed. An isolated browser
+preview with fictional data verified the compact header, navigation closing,
+Escape behavior, expandable details, a confirmed status update, and next/previous
+pagination. No page-wide horizontal overflow was observed at 320 and 390 px, and
+the desktop table was verified after restoring the viewport. These checks did
+not change Supabase data. Clipboard permission/device-specific behavior and the
+owner's live phone verification remain manual checks.

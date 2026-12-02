@@ -121,3 +121,60 @@
 .request-status-error {
   color: #a12b2b;
 }
+
+.requests-mobile-list, .requests-mobile-title, .requests-mobile-notice { display: none; }
+
+@media (max-width: 900px) {
+  .requests-desktop-list, .requests-desktop-title, .requests-refresh-description, .requests-page-count { display: none; }
+  .requests-toolbar {
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding: 0;
+    margin: 0 0 10px;
+    border: 0;
+    background: transparent;
+  }
+  .requests-mobile-title { display: block; margin: 0; font-family: Georgia, serif; font-size: 32px; line-height: 1.1; font-weight: 700; }
+  .requests-toolbar .data-refresh { min-height: 44px; padding: 10px 13px; font-size: 13px; border-radius: 10px; }
+  .requests-mobile-notice { display: block; margin: 0; color: #52645a; font-size: 12px; line-height: 1.7; }
+  .requests-live-status { margin: 8px 0 20px; font-size: 11px; color: #6b7b70; }
+  .requests-mobile-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .requests-mobile-list > li { min-width: 0; }
+  .request-card { padding: 18px; height: 100%; border: 1px solid #dfe6dc; border-radius: 16px; background: #fff; }
+  .request-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .request-card-heading time { color: #627468; font-size: 11px; text-align: right; }
+  .request-card-folio { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0; color: #627468; font-size: 12px; }
+  .request-card-folio code { color: #284d3b; font-size: 13px; font-weight: 600; letter-spacing: .04em; margin-left: 4px; }
+  .request-card-folio button { min-height: 44px; padding: 9px 4px; border: 0; background: none; color: #336548; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .request-card .request-status { min-width: 0; max-width: none; width: 100%; }
+  .request-card .request-status-label { margin-bottom: 7px; font-size: 12px; }
+  .request-card .request-status select { min-height: 46px; font-size: 14px; }
+  .request-card .request-status-feedback, .request-card .request-status-error { font-size: 11px; }
+  .request-card-details { margin-top: 16px; border-top: 1px solid #edf0e9; }
+  .request-card-details summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding-top: 8px; color: #466450; font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; }
+  .request-card-details summary::-webkit-details-marker { display: none; }
+  .request-card-details summary::after { content: '+'; font-size: 20px; font-weight: 400; }
+  .request-card-details[open] summary::after { content: '−'; }
+  .request-card-details summary:focus-visible { outline: 3px solid #39734d; outline-offset: 3px; border-radius: 4px; }
+  .request-card-details dl { display: grid; gap: 13px; margin: 14px 0 0; font-size: 12px; }
+  .request-card-details dt { color: #6b7b70; font-size: 11px; margin-bottom: 4px; }
+  .request-card-details dd { margin: 0; color: #284d3b; overflow-wrap: anywhere; line-height: 1.6; }
+  .request-card-details dd code { font-size: 11px; }
+  .request-manual-copy { display: grid; width: 100%; gap: 7px; font-size: 11px; line-height: 1.6; }
+  .request-manual-copy input { width: 100%; min-width: 0; min-height: 44px; padding: 10px; border: 1px solid #d2dcd4; border-radius: 8px; background: #fafbf8; color: #284d3b; font: inherit; font-size: 16px; }
+  .request-copy-confirmation { width: 100%; font-size: 11px; color: #336548; }
+  .requests-pagination { flex-wrap: nowrap; gap: 8px; margin-top: 20px; }
+  .requests-pagination .data-refresh { min-height: 44px; padding: 10px 14px; font-size: 13px; border-radius: 10px; }
+  .requests-pagination > span { font-size: 12px; white-space: nowrap; }
+}
+
+@media (max-width: 600px) {
+  .requests-mobile-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 360px) {
+  .requests-mobile-title { font-size: 28px; }
+  .request-card { padding: 16px; }
+  .requests-pagination .data-refresh { padding-inline: 10px; }
+}
