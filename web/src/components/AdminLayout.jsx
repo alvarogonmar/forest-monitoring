@@ -17,6 +17,9 @@ export default function AdminLayout() {
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
+  const [menuPath, setMenuPath] = useState(null)
+  const menuButton = useRef(null)
+  const menuOpen = menuPath === pathname
   const pendingLogout = useRef(false)
 
   async function handleLogout() {
@@ -40,12 +43,27 @@ export default function AdminLayout() {
 
   return (
     <div className="admin-layout">
-      <aside className="admin-sidebar">
-        <ForestBrand compact />
+      <aside className={`admin-sidebar${menuOpen ? ' admin-sidebar--open' : ''}`} onKeyDown={event => {
+        if (event.key === 'Escape' && menuOpen) {
+          setMenuPath(null)
+          menuButton.current?.focus()
+        }
+      }}>
+        <div className="admin-sidebar-topbar">
+          <ForestBrand compact />
+          <button ref={menuButton} className="admin-menu-toggle" type="button" aria-expanded={menuOpen}
+            aria-controls="admin-sidebar-content" onClick={() => setMenuPath(menuOpen ? null : pathname)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+              <path d={menuOpen ? 'm6 6 12 12M6 18 18 6' : 'M4 6h16M4 12h16M4 18h16'} />
+            </svg>
+            {menuOpen ? 'Cerrar' : 'Menú'}
+          </button>
+        </div>
+        <div className="admin-sidebar-content" id="admin-sidebar-content">
         <p className="admin-sidebar-label">Panel de administración</p>
         <nav className="admin-nav" aria-label="Navegación administrativa">
           {sections.map((section) => (
-            <NavLink key={section.to} to={section.to}>
+            <NavLink key={section.to} to={section.to} onClick={() => setMenuPath(null)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d={section.icon} />
               </svg>
@@ -61,10 +79,11 @@ export default function AdminLayout() {
           {logoutError && <p role="alert">{logoutError}</p>}
         </div>
         <Link className="admin-return" to="/">← Volver al sitio</Link>
+        </div>
       </aside>
 
       <main className="admin-main">
-        <header className={`admin-heading${!realRequests && !realEnvironment ? ' admin-heading--plain' : ''}`}>
+        <header className={`admin-heading${!realRequests && !realEnvironment ? ' admin-heading--plain' : ''}${realRequests ? ' admin-heading--requests' : ''}`}>
           <div>
             <p>BOSQUE DE LA PRIMAVERA</p>
             <h1>{currentSection?.title ?? 'Panel administrativo'}</h1>
