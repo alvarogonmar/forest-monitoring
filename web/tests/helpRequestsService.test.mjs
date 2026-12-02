@@ -13,7 +13,7 @@ test('private listing includes cookies, avoids cache and preserves server fields
   const page = { items: [item], nextCursor: 'next-page' }
   const service = createHelpRequestsService({ fetchImpl: async (url, options) => {
     const params = new URL(url, 'http://localhost').searchParams
-    assert.equal(params.get('limit'), '20')
+    assert.equal(params.get('limit'), '6')
     assert.equal(params.get('cursor'), 'opaque+/=')
     assert.ok(url.startsWith('/api/admin/help-requests?'))
     assert.equal(options.credentials, 'include')
@@ -44,6 +44,7 @@ test('HTTP failures remain errors with safe messages and authorization statuses'
 
 test('invalid pages, missing fields, impossible coordinates and repeated cursors never appear as successful data', async () => {
   const invalid = [{}, { items: [item] }, { items: [], nextCursor: 'next' },
+    { items: Array.from({ length: 7 }, (_, index) => ({ ...item, id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}` })), nextCursor: null },
     { items: [item, item], nextCursor: null },
     { items: [item], nextCursor: 'current' },
     { items: [{ ...item, receivedAt: 'invalid' }], nextCursor: null },

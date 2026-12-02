@@ -1,7 +1,7 @@
 # Website and Dashboard — Forest Monitoring
 
 Public website for exploring routes and an authenticated dashboard. Help requests
-come from the API; sensor maps and counts still use demonstration data. See the [main README](../README.md) for the
+and environmental readings come from the API; sensor maps and counts still use demonstration data. See the [main README](../README.md) for the
 system structure, architecture, technical decisions, and navigation.
 
 ## Requirements
@@ -81,7 +81,7 @@ npm run preview
    Times are displayed in `America/Mexico_City`. Send a new request from the phone
    and keep Requests open; confirm it appears automatically within the next refresh
    cycle with its persisted ID. No page reload or Actualizar click is required.
-4. If more than 20 rows exist, test Siguiente, Anterior and Actualizar. Refresh
+4. If more than 6 rows exist, test Siguiente, Anterior and Actualizar. Refresh
    returns to the first page. Fewer rows correctly leave Siguiente disabled.
 5. Confirm the list reports service failures instead of displaying fictional rows
    or pretending that storage is empty. Map and Counts still use demo fixtures.
@@ -164,14 +164,14 @@ successful mutation and state persistence after reload. These browser checks did
 not access Supabase or apply migration 011; live verification follows application
 of that migration by the owner.
 
-`GET /api/admin/help-requests?limit=20` is sent with the session cookie, no browser
+`GET /api/admin/help-requests?limit=6` is sent with the session cookie, no browser
 cache and a 15-second timeout. No Supabase credentials are exposed in the browser.
 The screen displays full UUIDs, original creation and server reception timestamps,
 coordinates and GPS accuracy when available. Receiving a request confirms storage,
 not human attendance. The header distinguishes this screen from the demo sections.
 
 Anterior and Siguiente use the server's opaque cursor with a fixed page size of
-20. Actualizar starts again at the newest page. Page changes and retries cancel
+6. Actualizar starts again at the newest page. Page changes and retries cancel
 in-flight reads; stale responses cannot overwrite a newer page. The navigation
 reports the current page and the number of rows on that page, not a global total.
 The visible list is loaded on entry and refreshed automatically five seconds after
@@ -200,3 +200,38 @@ appeared without a click, a subsequent `503` retained those three rows with a
 warning, and the next successful read removed the warning and displayed four rows.
 The 19 web tests, lint and production build passed. The owner subsequently confirmed the automatic-update flow worked; an exact
 live latency measurement and live failure scenarios were not reported.
+
+## Environment Dashboard
+
+`/admin/ambiente` is protected by the same session gate as Requests and uses
+`GET /api/admin/environment-readings?limit=20` with cookies, no browser cache,
+a 15-second timeout and cancellation. No Supabase credential is sent to the
+browser. Backend migration 009 must already exist; no additional migration is
+needed for this dashboard.
+
+The cards show the latest temperature and relative air humidity across all
+sensors, with the measurement timestamp. Source/device details appear only in history. They do not
+average or combine readings. Cards are independent of the history filter and
+page. History shows value/unit, sensor, device, measurement time and server
+reception time in `America/Mexico_City`, newest measurement first. A type filter
+resets pagination; Actualizar returns to the first page. History uses 20 rows per
+page and server cursors. Automatic refresh preserves the selected filter/page;
+new arrivals are visible at the top of the first page.
+
+Reads refresh ten seconds after the previous read completes, pause in a hidden
+tab and resume on return. Empty storage explicitly says “Todavía no hay lecturas
+ambientales” and card values remain dashes, never fictional zeroes. A measured
+zero is displayed normally. A missing single measurement type leaves only that
+card empty. HTTP/network errors remain distinct from empty results. Failed later
+refreshes preserve previous readings and show a warning; their dates and last
+successful query time remain visible. Authentication failures discard readings
+and recheck the session. No classification such as “normal” or device-online
+claim is inferred from stored measurements.
+
+Validation: 26 web tests and 46 backend tests passed, as did lint, build and
+backend syntax checks. An isolated browser preview tested empty and populated
+storage, second-page navigation, resetting pagination when filtering, and errors.
+The 390 px layout has no page-wide horizontal overflow; history can scroll
+inside its region. A separate read-only Supabase query confirmed two existing
+measurements with both types present. Live browser verification with the owner's
+account is still pending. No rows were inserted by this implementation.

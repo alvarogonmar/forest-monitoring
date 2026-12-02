@@ -84,13 +84,7 @@
   line-height: 1.1;
 }
 
-.admin-demo-badge {
-  padding: 8px 12px;
-  border-radius: 20px;
-  background: #edf2e9;
-  color: #245440;
-  font-size: 12px;
-}
+.admin-heading--plain { margin-bottom: 28px; }
 
 .admin-demo-notice {
   margin: 20px 0 28px;
@@ -197,7 +191,7 @@
   }
 
   .admin-nav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
 
@@ -252,4 +246,8 @@
 .admin-session [role='alert'] {
   color: #8a1c13;
   font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .admin-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

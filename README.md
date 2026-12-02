@@ -67,7 +67,7 @@ live listing, a second page and denial after session revocation. The web login
 form, session restoration, protected frontend routes, profile navigation and logout
 are connected. The updated browser session flow has simulated-account coverage;
 the owner also confirmed automatic updates after the phone-to-dashboard check.
-Real sensor/count data, hardware ingestion and alert processing remain pending.
+Environment now queries real temperature and humidity through the private API, with latest-reading cards and paginated history. IR/count data, hardware ingestion and alert processing remain pending.
 Receipt confirms storage, not human attendance.
 
 ### 1. Mobile App
@@ -298,6 +298,7 @@ pages and nested routes to share the dashboard layout.
 | `/admin/mapa`        | Demonstration sensor map.              |
 | `/admin/conteos`     | Demonstration counts by route.         |
 | `/admin/solicitudes` | Real received requests with pagination.       |
+| `/admin/ambiente` | Latest environmental readings and paginated history. |
 
 ```mermaid
 flowchart TD
@@ -419,7 +420,7 @@ el reintento tras reiniciar el backend. El almacenamiento actual usa
 AsyncStorage y la migración a SQLite sigue pendiente. La API consulta rutas y
 guarda solicitudes en Supabase. La web ya conecta login, sesión, cierre y listado
 privado de solicitudes con paginación y actualización automática. Se verificó el ciclo real de sesión y el
-endpoint; falta confirmar el recorrido final teléfono → panel con el usuario.
+endpoint; el usuario confirmó el recorrido teléfono → panel y el guardado de estados administrativos. Ambiente consulta temperatura y humedad reales con tarjetas e historial paginado.
 Rutas, mapa de sensores y conteos conservan datos de demostración; el hardware y
 las alertas siguen pendientes. El recibo acredita
 almacenamiento, no atención humana.
@@ -649,6 +650,7 @@ páginas y rutas anidadas para compartir el layout del panel.
 | `/admin/mapa`        | Mapa de sensores de demostración.                  |
 | `/admin/conteos`     | Conteos por ruta de demostración.                  |
 | `/admin/solicitudes` | Solicitudes reales recibidas con paginación.             |
+| `/admin/ambiente` | Últimas lecturas ambientales e historial paginado. |
 
 ```mermaid
 flowchart TD

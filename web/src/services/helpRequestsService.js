@@ -6,6 +6,7 @@ const messages = {
 }
 const validDate = value => typeof value === 'string' && Number.isFinite(Date.parse(value))
 const statuses = ['pending', 'in_progress', 'completed']
+const pageSize = 6
 const validRow = row => row && typeof row.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(row.id)
   && ['mobile', 'fixed_button'].includes(row.source) && statuses.includes(row.status)
   && (row.buttonId === null || (typeof row.buttonId === 'string' && row.buttonId.trim().length >= 1 && row.buttonId.trim().length <= 60))
@@ -54,7 +55,7 @@ export function createHelpRequestsService({ fetchImpl = globalThis.fetch } = {})
       return result
     },
     async list({ cursor = null, signal } = {}) {
-      const query = new URLSearchParams({ limit: '20' })
+      const query = new URLSearchParams({ limit: String(pageSize) })
       if (cursor) query.set('cursor', cursor)
       let response
       let page
@@ -73,7 +74,7 @@ export function createHelpRequestsService({ fetchImpl = globalThis.fetch } = {})
         error.status = response.status
         throw error
       }
-      if (!Array.isArray(page?.items) || page.items.length > 20 || !page.items.every(validRow)
+      if (!Array.isArray(page?.items) || page.items.length > pageSize || !page.items.every(validRow)
         || new Set(page.items.map(row => row.id)).size !== page.items.length
         || !(page.nextCursor === null || (typeof page.nextCursor === 'string'
           && page.nextCursor.length > 0 && page.nextCursor.length <= 2048 && page.nextCursor !== cursor))

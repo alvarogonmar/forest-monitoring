@@ -16,8 +16,9 @@ session restoration, protected frontend routes, profile navigation and logout ar
 connected. The web Requests screen queries the private list with pagination and automatic
 refresh through the same authorized endpoint.
 The owner reported successful automatic updates after the phone-to-dashboard
-check. Device ingestion, occupancy matching, alerts and sensor/count queries
-remain pending. The private help-request list is implemented and covered by
+check. The protected environmental query and web Environment section read
+temperature and relative humidity from Supabase. Device ingestion, occupancy
+matching, alerts and IR/count queries remain pending. The private help-request list is implemented and covered by
 automated tests. The owner verified authenticated listing, a second page and
 rejection of a revoked cookie against the live project. The mobile
 client now has HTTP transport; the owner reported a successful request from a
@@ -254,6 +255,42 @@ they do not write to the live project. The owner also verified the live flow:
 login and session restoration `200`, listing `200` with two first-page items,
 next page `200`, logout `204`, and revoked-cookie replay `401` for both session
 restoration and listing. The local ignored backend log records implementation details.
+
+## Environmental Readings API
+
+`GET /api/admin/environment-readings` requires the existing live administrator
+session and active membership. It reads migration 009's `environment_readings`
+table; no new migration or environmental write endpoint is introduced.
+
+Optional query parameters are `readingKind` (`temperature_celsius` or
+`relative_humidity_percent`), `limit` (1–100, default 20), and an opaque `cursor`.
+The response contains `items`, `nextCursor`, and `latest` with nullable
+`temperature` and `humidity` readings. Reading fields are `id`, `deviceId`,
+`sourceId`, `readingKind`, `value`, `occurredAt`, and `receivedAt`. No device
+credential or authorization configuration is returned.
+
+History is ordered by original measurement time (`occurred_at DESC, id DESC`).
+Cursor boundaries retain PostgreSQL microseconds and are bound to the kind
+filter and page size. Count-aware pagination also handles a database row cap.
+Summary queries independently select the latest measurement of each type across
+all sensors, regardless of the current history filter or page. These are not
+averages and need not be from the same device or instant; each reading carries
+its own origin and measurement time. Late-arriving old measurements do not
+replace newer measurements simply because they were received later.
+
+Each of the three database reads has a ten-second timeout. Invalid stored rows
+or failure of any read yields 503, never a fabricated empty history. Empty
+storage returns `items: []`, `nextCursor: null` and null summaries. Unauthorized
+or removed administrators receive 401/403. Responses disable browser caching.
+The reads are independent rather than one transactional snapshot; incoming
+measurements may appear in a card before the next history refresh.
+
+Validation: 46 backend tests and 26 web tests passed, along with backend syntax
+checks, web lint and build. A read-only call using the real repository confirmed
+two rows in the configured Supabase project, including both measurement types.
+No remote data was inserted or changed. Browser checks with isolated fixtures
+covered empty storage, populated cards, pagination, filtering, service failure
+and layouts at desktop and 390 px. Live web verification by the owner is pending.
 
 ## Database Setup — First Table
 

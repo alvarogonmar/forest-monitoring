@@ -162,8 +162,8 @@ export default function AdminRequestsPage() {
   const [revision, setRevision] = useState(0)
   return (
     <RequestsTablePage key={`${revision}:${cursors.length}`} cursor={cursors.at(-1)} pageNumber={cursors.length}
-      onNext={cursor => setCursors(values => [...values, cursor])}
-      onPrevious={() => setCursors(values => values.slice(0, -1))}
+      onNext={cursor => setCursors(values => cursor && values.at(-1) !== cursor ? [...values, cursor] : values)}
+      onPrevious={() => setCursors(values => values.length > 1 ? values.slice(0, -1) : values)}
       onRefresh={() => { setCursors([null]); setRevision(value => value + 1) }} />
   )
 }

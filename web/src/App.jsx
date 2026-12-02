@@ -8,6 +8,7 @@ import AdminLayout from './components/AdminLayout.jsx'
 import AdminMapPage from './pages/AdminMapPage.jsx'
 import AdminCountsPage from './pages/AdminCountsPage.jsx'
 import AdminRequestsPage from './pages/AdminRequestsPage.jsx'
+import AdminEnvironmentPage from './pages/AdminEnvironmentPage.jsx'
 import './App.css'
 
 function PublicLayout() {
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="mapa" element={<AdminMapPage />} />
           <Route path="conteos" element={<AdminCountsPage />} />
           <Route path="solicitudes" element={<AdminRequestsPage />} />
+          <Route path="ambiente" element={<AdminEnvironmentPage />} />
         </Route>
       </Route>
     </Routes>

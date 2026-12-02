@@ -8,6 +8,7 @@ const sections = [
   { to: '/admin/mapa', label: 'Mapa', title: 'Mapa del bosque', icon: 'M3 5 9 3l6 3 6-3v16l-6 3-6-3-6 2V5Zm6-2v16m6-13v16' },
   { to: '/admin/conteos', label: 'Conteos', title: 'Conteos por ruta', icon: 'M5 20v-7m7 7V4m7 16V9' },
   { to: '/admin/solicitudes', label: 'Solicitudes', title: 'Solicitudes recibidas', icon: 'M6 2h9l6 6v14H6V2Zm9 0v6h6m-11 4h7m-7 5h7' },
+  { to: '/admin/ambiente', label: 'Ambiente', title: 'Ambiente', icon: 'M12 3S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12-7-12ZM9 16a3 3 0 0 0 3 3' },
 ]
 
 export default function AdminLayout() {
@@ -34,6 +35,7 @@ export default function AdminLayout() {
     }
   }
   const realRequests = pathname === '/admin/solicitudes'
+  const realEnvironment = pathname === '/admin/ambiente'
   const currentSection = sections.find((section) => section.to === pathname)
 
   return (
@@ -62,17 +64,16 @@ export default function AdminLayout() {
       </aside>
 
       <main className="admin-main">
-        <header className="admin-heading">
+        <header className={`admin-heading${!realRequests && !realEnvironment ? ' admin-heading--plain' : ''}`}>
           <div>
             <p>BOSQUE DE LA PRIMAVERA</p>
             <h1>{currentSection?.title ?? 'Panel administrativo'}</h1>
           </div>
-          <span className="admin-demo-badge">{realRequests ? 'Solicitudes reales' : 'Vista de demostración'}</span>
         </header>
-        <p className="admin-demo-notice">
+        {(realRequests || realEnvironment) && <p className="admin-demo-notice">
           {realRequests ? 'La recepción confirma el guardado de la solicitud; no significa que haya sido atendida.'
-            : 'Datos ficticios para explorar el panel.'}
-        </p>
+            : 'Mediciones de temperatura y humedad relativa.'}
+        </p>}
         <Outlet />
       </main>
     </div>
