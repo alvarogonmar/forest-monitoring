@@ -152,11 +152,12 @@
   .request-card .request-status select { min-height: 46px; font-size: 14px; }
   .request-card .request-status-feedback, .request-card .request-status-error { font-size: 11px; }
   .request-card-details { margin-top: 16px; border-top: 1px solid #edf0e9; }
-  .request-card-details summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding-top: 8px; color: #466450; font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; }
-  .request-card-details summary::-webkit-details-marker { display: none; }
-  .request-card-details summary::after { content: '+'; font-size: 20px; font-weight: 400; }
-  .request-card-details[open] summary::after { content: '−'; }
-  .request-card-details summary:focus-visible { outline: 3px solid #39734d; outline-offset: 3px; border-radius: 4px; }
+  .request-details-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 8px 0 0; border: 0; background: transparent; color: #466450; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-align: left; }
+  .request-details-toggle svg { width: 17px; height: 17px; transition: transform 280ms ease; }
+  .request-details-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .request-details-panel { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 320ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease, visibility 320ms; }
+  .request-details-panel.is-open { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+  .request-details-clip { min-height: 0; overflow: hidden; }
   .request-card-details dl { display: grid; gap: 13px; margin: 14px 0 0; font-size: 12px; }
   .request-card-details dt { color: #6b7b70; font-size: 11px; margin-bottom: 4px; }
   .request-card-details dd { margin: 0; color: #284d3b; overflow-wrap: anywhere; line-height: 1.6; }
@@ -177,4 +178,8 @@
   .requests-mobile-title { font-size: 28px; }
   .request-card { padding: 16px; }
   .requests-pagination .data-refresh { padding-inline: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .request-details-panel, .request-details-toggle svg { transition: none; }
 }

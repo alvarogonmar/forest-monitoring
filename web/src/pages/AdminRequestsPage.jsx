@@ -93,6 +93,8 @@ function RequestFolio({ id }) {
 }
 
 function RequestCard({ request, onSaved, onRefresh }) {
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const detailsId = useId()
   return <li>
     <article className="request-card" aria-label={`Solicitud ${request.id.slice(0, 8).toUpperCase()}`}>
       <div className="request-card-heading">
@@ -101,8 +103,17 @@ function RequestCard({ request, onSaved, onRefresh }) {
       </div>
       <RequestFolio id={request.id} />
       <RequestStatus request={request} onSaved={onSaved} onRefresh={onRefresh} />
-      <details className="request-card-details">
-        <summary>Ver detalles</summary>
+      <div className="request-card-details">
+        <button type="button" className="request-details-toggle" aria-expanded={detailsOpen}
+          aria-controls={detailsId} onClick={() => setDetailsOpen(open => !open)}>
+          {detailsOpen ? 'Ocultar detalles' : 'Ver detalles'}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div id={detailsId} className={`request-details-panel${detailsOpen ? ' is-open' : ''}`}
+          inert={!detailsOpen ? true : undefined}>
+        <div className="request-details-clip">
         <dl>
           <div><dt>Folio completo</dt><dd><code>{request.id}</code></dd></div>
           {request.source === 'fixed_button' && <div><dt>Botón</dt><dd>{request.buttonId}</dd></div>}
@@ -111,7 +122,9 @@ function RequestCard({ request, onSaved, onRefresh }) {
           <div><dt>Precisión GPS</dt><dd>{request.coordinates.accuracy === null ? 'No disponible' : `±${request.coordinates.accuracy} m`}</dd></div>
           <div><dt>Ubicación capturada</dt><dd>{dateFormat.format(new Date(request.coordinates.capturedAt))}</dd></div>
         </dl>
-      </details>
+        </div>
+        </div>
+      </div>
     </article>
   </li>
 }

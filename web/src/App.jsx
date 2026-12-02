@@ -10,6 +10,7 @@ import AdminCountsPage from './pages/AdminCountsPage.jsx'
 import AdminRequestsPage from './pages/AdminRequestsPage.jsx'
 import AdminEnvironmentPage from './pages/AdminEnvironmentPage.jsx'
 import './App.css'
+import './publicMotion.css'
 
 function PublicLayout() {
   return (

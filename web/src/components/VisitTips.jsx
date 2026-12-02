@@ -1,4 +1,5 @@
 import './VisitTips.css'
+import useScrollReveal from '../hooks/useScrollReveal.js'
 
 const tips = [
   {
@@ -22,18 +23,20 @@ const tips = [
 ]
 
 export default function VisitTips() {
+  const reveal = useScrollReveal()
   return (
     <section
       className="visit-tips"
+      ref={reveal}
       id="visita"
       aria-labelledby="visit-title"
     >
-      <p className="visit-eyebrow">PREPARA TU VISITA</p>
-      <h2 id="visit-title">Disfruta el camino. Cuida el bosque.</h2>
+      <p className="visit-eyebrow" data-reveal>PREPARA TU VISITA</p>
+      <h2 id="visit-title" data-reveal>Disfruta el camino. Cuida el bosque.</h2>
 
       <div className="visit-tips-grid">
-        {tips.map((tip) => (
-          <article className="visit-card" key={tip.id}>
+        {tips.map((tip, index) => (
+          <article className="visit-card" key={tip.id} data-reveal style={{ '--motion-delay': `${index * 70}ms` }}>
             <div className="visit-icon">
               <svg
                 viewBox="0 0 24 24"

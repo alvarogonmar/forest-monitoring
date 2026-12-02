@@ -262,3 +262,111 @@ pagination. No page-wide horizontal overflow was observed at 320 and 390 px, and
 the desktop table was verified after restoring the viewport. These checks did
 not change Supabase data. Clipboard permission/device-specific behavior and the
 owner's live phone verification remain manual checks.
+
+## Public Page Motion
+
+Inicio and Rutas use lightweight CSS opacity/translation entrances without an
+animation dependency. Hero text and the Explore link enter in sequence. Visit
+headings/cards reveal once when entering the viewport via an IntersectionObserver;
+without that API the content remains visible. Route headings, asynchronously
+loaded cards animate when mounted. Selected-route details update immediately
+without fading or sliding when switching trails. Both the header's
+Rutas link and Explorar rutas reach the same animated page. Hover transitions are
+limited to devices with a fine pointer.
+
+The map wrapper uses opacity only; Leaflet positioning, dimensions and bounds
+logic are unchanged. New animations/transitions are disabled by
+`prefers-reduced-motion: reduce`. Keyboard focus removes the relevant control's
+entrance animation so it can be used immediately. These effects do not alter
+API requests, loading/error states or administrator workflows.
+
+Validation: 26 web tests, lint, build and diff whitespace checks passed. Browser
+checks verified staggered hero/card timings, both routes entry points, all five
+visit reveal elements, selection/details and the untransformed map wrapper.
+The 390 px Routes layout had no horizontal page overflow. Reduced-motion CSS is
+implemented; a device with that preference enabled remains a manual check.
+
+## Compact Public Mobile Access
+
+At widths up to 800 px, the public header shows a user icon and Ingresar when
+signed out, linking to `/login`. An authenticated session instead shows Mi panel,
+a green indicator and a light green background, linking to `/admin/mapa`.
+While the session check is pending it shows Sesión… without an actionable link.
+On desktop the existing administrative text button and signed-in profile icon
+remain. This uses the current session provider without changing authentication.
+
+The compact access stays beside the brand, with public navigation on the next
+row. Browser checks with fictional sessions covered both labels and destinations
+at mobile size, 320 px overflow checks and the unchanged desktop text. All 26 web
+tests, lint and production build passed. No live account or Supabase data was
+changed by these checks.
+
+Login also uses a brief photo fade and staggered heading/form entrances from
+either public access button. These run on page entry, not on field focus or
+password-visibility changes. Focusing the form overrides opacity/translation
+without cancelling its animation, avoiding a replay on blur. Login interactions
+have short color/arrow transitions, and reduced-motion preferences disable all
+new login effects. Lint/build passed; browser checks covered desktop and 390 px
+entry, input focus, password visibility and leaving the form without a fade replay.
+No real login credentials were submitted during these checks.
+
+## Planned App Showcase (Not Implemented)
+
+Replace Tu visita with Nuestra app when the owner resumes this work. The section
+would introduce the mobile app with the headline “El bosque, contigo en cada
+recorrido”, a short description about exploring routes and sending help requests,
+and two or three real app screenshots in phone frames. Desktop would pair text
+and screenshots; mobile would stack them. App Store / Google Play links should
+point to actual listings when available; until then use a clearly labeled
+Próximamente presentation rather than a working download claim. Screenshots,
+store links and any prototype-access instructions remain to be supplied/confirmed.
+The current visit section stays in place for now.
+
+## Administrative Motion and Mobile Account
+
+`AdminMotion.css` adds section-entry animations to Map, Counts, Requests and
+Environment. Route headings are keyed to the pathname; the route content wrapper
+uses opacity only to preserve map geometry. Map/count containers fade in, while
+headings, toolbars, environmental cards and mobile request cards enter with a
+small translation. Request lists/rows animate again when pagination mounts the
+next page. Polling and status edits keep their DOM nodes and do not replay entry
+animations. Sensor detail panels fade on first opening. New effects respect
+reduced-motion preferences.
+
+The mobile navigation expands/collapses with a grid-row and opacity transition.
+A clipping wrapper lets the closed menu take no space. It is inert immediately
+while closed on mobile; a media-query listener removes that restriction on
+desktop. Escape still closes the disclosure and returns focus to the toggle.
+Mobile account information is under Mi cuenta, with a compact Salir action;
+desktop keeps its email/logout controls. The public desktop profile now also
+shows the existing green signed-in indicator; it represents session state,
+not hardware or network connectivity.
+
+Validation: 26 web tests, lint and production build passed. An isolated preview
+verified desktop session indicator, all four section animations, desktop/mobile
+request pagination, confirmed status edits, menu transitions, account disclosure,
+Escape and logout redirect. It also checked 320/390 px overflow and removal of
+mobile inertness after resizing to desktop. Test sessions/data were fictional;
+no remote records or accounts were modified. Live phone review is pending.
+
+## Request Details and Logout Confirmation
+
+Mobile request details use an accessible disclosure button with `aria-expanded`
+and `aria-controls`. A grid-row/opacity transition animates opening and closing;
+the closed panel becomes inert immediately. Details remain open through ordinary
+polling/status updates and reset when changing pages. Reduced motion disables
+the transition.
+
+Both logout actions now open a native modal dialog before any logout request.
+Cancelar receives initial focus; the browser provides modal focus containment
+and an inert background. Cancelar, Escape and backdrop clicks dismiss the dialog
+and restore focus to the trigger. Confirmation reuses the existing CSRF-protected
+logout service. While pending, both buttons and dismissal are disabled and repeat
+submissions are guarded. Errors remain visible inside the open dialog with retry
+available; session state is cleared only after the existing service confirms it.
+
+Validation: 26 web tests, lint/build and whitespace checks passed. Browser checks
+with isolated fictional sessions verified initial focus, Cancelar, Escape,
+backdrop cancellation, pending controls, an error response, successful confirmed
+logout and login redirection. Mobile details opening/closing and 320/390 px
+layouts were checked. No real account sessions or database rows were changed.

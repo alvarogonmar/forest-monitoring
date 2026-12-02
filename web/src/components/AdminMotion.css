@@ -1,0 +1,70 @@
+@keyframes admin-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes admin-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.logout-dialog[open] { animation: admin-rise 240ms cubic-bezier(.22, 1, .36, 1) both; }
+.logout-dialog::backdrop { animation: admin-fade 180ms ease-out both; }
+
+/* Route/page mounts animate once; polling and state edits retain their DOM nodes. */
+.admin-heading { animation: admin-rise 500ms cubic-bezier(.22, 1, .36, 1) both; }
+.admin-page-content { animation: admin-fade 400ms ease-out both; }
+.admin-page-content .admin-toolbar,
+.admin-page-content .sensor-point-list,
+.admin-page-content .environment-intro,
+.admin-page-content .environment-summary-heading,
+.admin-page-content .environment-metric,
+.admin-page-content .request-card {
+  animation: admin-rise 550ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.admin-page-content .admin-toolbar { animation-delay: 40ms; }
+.admin-page-content .sensor-map-frame,
+.admin-page-content .admin-count-card,
+.admin-page-content .requests-desktop-list,
+.admin-page-content .environment-history,
+.admin-page-content .environment-table-wrapper,
+.admin-page-content .environment-empty {
+  animation: admin-fade 500ms ease-out both;
+}
+.admin-page-content .sensor-detail { animation: admin-fade 220ms ease-out both; }
+.admin-page-content .sensor-map-frame { animation-delay: 100ms; }
+.admin-page-content .sensor-point-list { animation-delay: 150ms; }
+.admin-page-content .environment-intro { animation-delay: 40ms; }
+.admin-page-content .environment-summary-heading { animation-delay: 80ms; }
+.admin-page-content .environment-metric:first-child { animation-delay: 100ms; }
+.admin-page-content .environment-metric:nth-child(2) { animation-delay: 160ms; }
+.admin-page-content .environment-history { animation-delay: 160ms; }
+
+.admin-requests-table tbody > tr { animation: admin-fade 420ms ease-out both; }
+.requests-mobile-list > li:nth-child(2) .request-card, .admin-requests-table tbody > tr:nth-child(2) { animation-delay: 45ms; }
+.requests-mobile-list > li:nth-child(3) .request-card, .admin-requests-table tbody > tr:nth-child(3) { animation-delay: 90ms; }
+.requests-mobile-list > li:nth-child(4) .request-card, .admin-requests-table tbody > tr:nth-child(4) { animation-delay: 135ms; }
+.requests-mobile-list > li:nth-child(5) .request-card, .admin-requests-table tbody > tr:nth-child(5) { animation-delay: 180ms; }
+.requests-mobile-list > li:nth-child(6) .request-card, .admin-requests-table tbody > tr:nth-child(6) { animation-delay: 225ms; }
+
+.admin-nav a, .admin-menu-toggle, .admin-session button {
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+@media (max-width: 900px) {
+  .admin-sidebar--open .admin-nav a { animation: admin-rise 320ms cubic-bezier(.22, 1, .36, 1) both; }
+  .admin-sidebar--open .admin-nav a:nth-child(2) { animation-delay: 35ms; }
+  .admin-sidebar--open .admin-nav a:nth-child(3) { animation-delay: 70ms; }
+  .admin-sidebar--open .admin-nav a:nth-child(4) { animation-delay: 105ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-heading, .admin-page-content,
+  .logout-dialog[open], .logout-dialog::backdrop,
+  .admin-page-content .admin-toolbar, .admin-page-content .sensor-point-list,
+  .admin-page-content .environment-intro, .admin-page-content .environment-summary-heading,
+  .admin-page-content .environment-metric, .admin-page-content .request-card,
+  .admin-page-content .sensor-map-frame, .admin-page-content .admin-count-card,
+  .admin-page-content .requests-desktop-list, .admin-page-content .environment-history,
+  .admin-page-content .environment-table-wrapper, .admin-page-content .environment-empty,
+  .admin-page-content .sensor-detail,
+  .admin-requests-table tbody > tr, .admin-sidebar--open .admin-nav a { animation: none; }
+  .admin-menu-disclosure, .admin-nav a, .admin-menu-toggle, .admin-session button { transition: none; }
+}
