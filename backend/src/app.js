@@ -10,7 +10,7 @@ export function createApp({ routesRepository = null, helpRequestsRepository = nu
     const app = express();
     app.disable('x-powered-by');
     app.use(cors({ origin: allowedOrigins, credentials: true,
-        methods: ['GET', 'POST', 'OPTIONS'], allowedHeaders: ['Content-Type', 'X-CSRF-Token'] }));
+        methods: ['GET', 'POST', 'PATCH', 'OPTIONS'], allowedHeaders: ['Content-Type', 'X-CSRF-Token'] }));
 
     app.use('/api', (_request, response, next) => {
         response.set('Cache-Control', 'no-store');
@@ -18,7 +18,7 @@ export function createApp({ routesRepository = null, helpRequestsRepository = nu
     });
     app.use(express.json({ limit: '16kb' }));
     app.use('/api/auth', createAuthRouter({ authService: adminAuth, allowedOrigins, secureCookies }));
-    app.use('/api/admin', createAdminRouter({ authService: adminAuth, helpRequestsRepository }));
+    app.use('/api/admin', createAdminRouter({ authService: adminAuth, helpRequestsRepository, allowedOrigins }));
 
     // Process liveness only: this does not confirm database connectivity.
     app.get('/api/health', (_request, response) => {

@@ -139,6 +139,31 @@ login working; the updated navigation flow remains to be confirmed with that acc
 
 ## Live Help Requests
 
+### Request type and editable status
+
+Requires backend migrations 009-011. Apply 011 before using the updated list;
+without the status column the API cannot read the new listing fields.
+The table shows Tipo (Celular / Botón SOS), the button identifier when relevant,
+and Fecha de solicitud for either origin. Estado offers Pendiente, Atendiendo
+and Completada in an accessible per-row selector. Existing and new requests start
+Pendiente after migration 011; administrators may also reopen a completed request.
+
+Changing the selector sends a cookie-authenticated PATCH with the session CSRF
+token and the previously observed state. The control is disabled while saving
+and displays confirmation only after the server confirms persistence. Failures
+show a per-row message and refresh the actual server state; changes are never
+silently retried. Conflicts between administrators return 409. Confirmed writes
+cancel older reads before updating the local list and starting a new read, so an
+older polling response cannot overwrite the confirmed state. Pagination and
+automatic refresh remain enabled. No attendance history is included in this step.
+
+Validation for this change: 40 backend tests and 21 web tests passed, as did
+backend syntax checks, web lint and production build. An isolated browser preview
+with fictional rows verified Tipo, all three status options, saving feedback,
+successful mutation and state persistence after reload. These browser checks did
+not access Supabase or apply migration 011; live verification follows application
+of that migration by the owner.
+
 `GET /api/admin/help-requests?limit=20` is sent with the session cookie, no browser
 cache and a 15-second timeout. No Supabase credentials are exposed in the browser.
 The screen displays full UUIDs, original creation and server reception timestamps,
