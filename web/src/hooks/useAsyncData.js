@@ -61,5 +61,18 @@ export default function useAsyncData(loader, { refreshInterval = 0 } = {}) {
     setRevision(value => value + 1)
   }
 
-  return { ...state, reload }
+  function refresh() {
+    currentRequest.current?.abort()
+    setRevision(value => value + 1)
+  }
+
+  function updateData(updater) {
+    // Cancel older reads before applying a confirmed write, then reconcile with the server.
+    currentRequest.current?.abort()
+    setState(previous => previous.data === null ? previous
+      : { ...previous, data: updater(previous.data), error: null })
+    setRevision(value => value + 1)
+  }
+
+  return { ...state, reload, refresh, updateData }
 }

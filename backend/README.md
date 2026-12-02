@@ -286,9 +286,103 @@ order by ordinal_position;
 The result should contain seven columns: `id`, `created_at`, `received_at`,
 `latitude`, `longitude`, `accuracy`, and `location_captured_at`.
 Only `accuracy` is nullable; `received_at` has a `now()` default.
+This describes migration 001 alone; migration 010 adds three origin columns.
 
 This migration has not been applied to a remote project by Codex. Confirm its
 result in the dashboard before continuing with other tables or the API.
+
+## Database Setup — Environmental Readings and Help Request Sources
+
+Migrations `009_create_environment_readings.sql` and
+`010_add_help_request_sources.sql` are prepared locally. Their presence in the
+repository does not mean they have been applied to Supabase. They add storage
+only; no hardware writer, API endpoint or web display is implemented by this step.
+
+Before applying them, keep a backup of the existing schema and help requests.
+Confirm migrations 001-008 are present and record the current request count:
+
+```sql
+select count(*) as request_count from public.help_requests;
+```
+
+Run 009, then 010, once each in the Supabase SQL Editor as the project owner.
+Each file wraps its changes in a transaction and ends with a column inspection.
+If the original SQL has already been applied manually, inspect the existing
+schema before running these files; do not delete tables or drop columns to make
+a migration pass. These are one-time migrations, consistent with 001-008.
+
+Migration 009 stores one measurement per UUID: temperature in Celsius or relative
+air humidity in percent, with origin device, sensor identifier and timestamps.
+It rejects invalid ranges and nonfinite timestamps. A combined temperature and
+humidity sample uses two UUIDs. Repeated transmission must retain those IDs;
+the writer must distinguish an identical retry from a conflicting measurement.
+There is no direct browser access; only `service_role` receives SELECT/INSERT.
+
+Migration 010 retains existing request fields, constraints and permissions.
+Existing requests and unchanged mobile inserts receive `source = 'mobile'`;
+`device_id` and `button_id` remain optional for that source. Fixed-button rows
+require both fields and still require the original timestamps and location.
+Neither source identifier configures a physical location or authorizes a device.
+Trusted hardware ingestion must resolve button coordinates and check the device
+before writing. The privileged credential must never be included in the web or
+mobile application.
+
+After applying both migrations, verify that the request count is unchanged and
+existing rows have the mobile source (assuming no hardware writer is active):
+
+```sql
+select source, count(*) as request_count
+from public.help_requests
+group by source;
+
+select tablename, rowsecurity
+from pg_catalog.pg_tables
+where schemaname = 'public'
+  and tablename in ('help_requests', 'environment_readings');
+```
+
+Send a new request from the phone. Confirm its receipt and automatic appearance
+in the web Requests screen, then check its row has source `mobile` and null
+device/button fields. The current API intentionally continues its mobile-only
+input/output contract; extra hardware fields are still rejected. Do not enable a
+hardware writer until its location configuration and retry behavior are ready.
+If a later integration fails, return to the previous application code and leave
+these additive columns/tables in place to preserve stored data.
+
+## Administrative Request Status
+
+After 009-010, apply `migrations/011_add_help_request_status.sql` once as the
+database owner **before using the updated administrative listing**. The listing
+now selects `status` and will report an unavailable service until this column
+exists. Migration 011 preserves event data and adds `status NOT NULL DEFAULT
+'pending'`, with allowed values `pending`, `in_progress`, `completed`. Existing
+rows and new mobile/hardware requests start pending. Mobile input and receipt
+contracts are unchanged; an identical mobile retry does not reset attendance.
+
+Only the `status` column receives UPDATE permission for `service_role`; location,
+origin and original timestamps remain outside that grant. Browser/database
+permissions for `anon` and `authenticated` are unchanged.
+
+`PATCH /api/admin/help-requests/:id/status` accepts exactly:
+
+```json
+{ "status": "in_progress", "expectedStatus": "pending" }
+```
+
+It requires a live authorized administrator cookie, trusted browser origin and
+the session's `X-CSRF-Token`. A conditional update compares `expectedStatus`
+atomically; a stale state returns 409 instead of overwriting another editor.
+Successful writes return `{ "id": "…", "status": "in_progress" }`; absent
+requests return 404 and uncertain persistence returns 503. All three states can
+be selected, including reopening a completed request. This step does not add an
+attendance history, operator assignment or a timestamp for status changes.
+
+The administrative list also returns `source`, `buttonId` and `status`.
+Run backend `npm test` / `npm run check` and web tests/lint/build for regression
+coverage. After applying 011, verify a new mobile request still produces a
+receipt and appears pending. Change its status in the panel, reload, and verify
+the same persisted state is shown. A second administrator's stale update must
+report a conflict and refresh the displayed state.
 
 ## Database Setup — Routes
 

@@ -25,7 +25,7 @@ export function createHelpRequestsRepository(supabase) {
             const { from, to, limit, cursor } = filters;
             try {
                 let query = supabase.from('help_requests')
-                    .select('id,created_at,received_at,latitude,longitude,accuracy,location_captured_at', { count: 'exact' })
+                    .select('id,created_at,received_at,latitude,longitude,accuracy,location_captured_at,source,button_id,status', { count: 'exact' })
                     .order('received_at', { ascending: false }).order('id', { ascending: false })
                     .limit(limit + 1);
                 if (from) query = query.gte('created_at', from);
@@ -42,6 +42,9 @@ export function createHelpRequestsRepository(supabase) {
                     id: row.id,
                     createdAt: new Date(row.created_at).toISOString(),
                     receivedAt: new Date(row.received_at).toISOString(),
+                    source: row.source,
+                    buttonId: row.button_id,
+                    status: row.status,
                     coordinates: {
                         latitude: row.latitude, longitude: row.longitude, accuracy: row.accuracy,
                         capturedAt: new Date(row.location_captured_at).toISOString(),
@@ -53,6 +56,29 @@ export function createHelpRequestsRepository(supabase) {
                 };
             } catch {
                 throw new ApiError(503, 'PERSISTENCE_UNAVAILABLE', 'No pudimos consultar las solicitudes. Reintenta.');
+            }
+        },
+
+        async updateStatus({ id, status, expectedStatus }) {
+            try {
+                // Compare and update atomically; a stale screen cannot overwrite a new state.
+                const updated = await supabase.from('help_requests').update({ status })
+                    .eq('id', id).eq('status', expectedStatus)
+                    .select('id,status').maybeSingle()
+                    .abortSignal(AbortSignal.timeout(10_000));
+                if (updated.error) throw new Error();
+                if (updated.data) {
+                    if (updated.data.id !== id || updated.data.status !== status) throw new Error();
+                    return updated.data;
+                }
+                const existing = await supabase.from('help_requests').select('id')
+                    .eq('id', id).maybeSingle().abortSignal(AbortSignal.timeout(10_000));
+                if (existing.error) throw new Error();
+                if (!existing.data) throw new ApiError(404, 'NOT_FOUND', 'La solicitud ya no está disponible.');
+                throw new ApiError(409, 'STATUS_CONFLICT', 'El estado cambió desde tu última consulta. Revisa el estado actualizado e inténtalo de nuevo.');
+            } catch (error) {
+                if (error instanceof ApiError) throw error;
+                throw new ApiError(503, 'PERSISTENCE_UNAVAILABLE', 'No pudimos confirmar el cambio. Consulta el estado actualizado antes de reintentar.');
             }
         },
 

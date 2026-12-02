@@ -5,7 +5,11 @@ const messages = {
   429: 'Hay demasiadas consultas. Espera un momento antes de reintentar.',
 }
 const validDate = value => typeof value === 'string' && Number.isFinite(Date.parse(value))
+const statuses = ['pending', 'in_progress', 'completed']
 const validRow = row => row && typeof row.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(row.id)
+  && ['mobile', 'fixed_button'].includes(row.source) && statuses.includes(row.status)
+  && (row.buttonId === null || (typeof row.buttonId === 'string' && row.buttonId.trim().length >= 1 && row.buttonId.trim().length <= 60))
+  && (row.source !== 'fixed_button' || row.buttonId !== null)
   && validDate(row.createdAt) && validDate(row.receivedAt) && validDate(row.coordinates?.capturedAt)
   && Number.isFinite(row.coordinates.latitude) && Math.abs(row.coordinates.latitude) <= 90
   && Number.isFinite(row.coordinates.longitude) && Math.abs(row.coordinates.longitude) <= 180
@@ -14,6 +18,41 @@ const validRow = row => row && typeof row.id === 'string' && /^[0-9a-f]{8}-[0-9a
 
 export function createHelpRequestsService({ fetchImpl = globalThis.fetch } = {}) {
   return {
+    async updateStatus({ id, status, expectedStatus, csrfToken, signal }) {
+      if (!/^[0-9a-f-]{36}$/i.test(id) || !statuses.includes(status) || !statuses.includes(expectedStatus)
+        || typeof csrfToken !== 'string' || !/^[0-9a-f]{64}$/.test(csrfToken)) {
+        throw new Error('No pudimos preparar el cambio. Actualiza la página e inténtalo de nuevo.')
+      }
+      let response
+      let result
+      try {
+        response = await fetchImpl(`/api/admin/help-requests/${encodeURIComponent(id)}/status`, {
+          method: 'PATCH', credentials: 'include', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+          body: JSON.stringify({ status, expectedStatus }),
+          signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
+        })
+        if (response.ok) result = await response.json()
+      } catch (error) {
+        if (signal?.aborted) throw error
+        throw new Error('No pudimos confirmar el cambio. Revisa el estado actualizado antes de reintentar.', { cause: error })
+      }
+      if (!response.ok) {
+        const errors = {
+          400: 'El cambio no es válido. Actualiza las solicitudes e inténtalo de nuevo.',
+          404: 'La solicitud ya no está disponible.',
+          409: 'Otro administrador cambió el estado. Revisa el valor actualizado antes de volver a cambiarlo.',
+        }
+        const error = new Error(errors[response.status] ?? messages[response.status]
+          ?? 'No pudimos confirmar el cambio. Revisa el estado actualizado antes de reintentar.')
+        error.status = response.status
+        throw error
+      }
+      if (result?.id !== id || result.status !== status) {
+        throw new Error('No pudimos confirmar el cambio. Revisa el estado actualizado antes de reintentar.')
+      }
+      return result
+    },
     async list({ cursor = null, signal } = {}) {
       const query = new URLSearchParams({ limit: '20' })
       if (cursor) query.set('cursor', cursor)

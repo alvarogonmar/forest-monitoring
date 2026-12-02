@@ -12,6 +12,7 @@ const row = (n, receivedAt, createdAt = '2026-11-18T00:00:00+00:00') => ({
     id: id(n), created_at: createdAt, received_at: receivedAt,
     latitude: 20.668, longitude: -103.569, accuracy: null,
     location_captured_at: createdAt,
+    source: 'mobile', button_id: null, status: 'pending',
 });
 const rows = [
     row(5, '2026-11-18T18:00:00.123457+00:00'),
@@ -75,7 +76,7 @@ test('pagination preserves microseconds and UUID ties without missing or repeati
     do {
         const page = await repository.list(validateAdminHelpRequests({ limit: '2', ...(cursor ? { cursor } : {}) }));
         found.push(...page.items.map(item => item.id));
-        assert.deepEqual(Object.keys(page.items[0]).sort(), ['coordinates', 'createdAt', 'id', 'receivedAt']);
+        assert.deepEqual(Object.keys(page.items[0]).sort(), ['buttonId', 'coordinates', 'createdAt', 'id', 'receivedAt', 'source', 'status']);
         cursor = page.nextCursor;
         if (found.length === 2) {
             assert.equal(JSON.parse(Buffer.from(cursor, 'base64url')).receivedAt, rows[1].received_at);

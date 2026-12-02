@@ -4,6 +4,7 @@ import { createHelpRequestsService } from '../src/services/helpRequestsService.j
 
 const item = {
   id: 'bbe2e847-ef47-413b-bf04-c9a54c830d7e',
+  source: 'mobile', buttonId: null, status: 'pending',
   createdAt: '2026-11-18T00:00:00.000Z', receivedAt: '2026-11-18T18:05:35.800Z',
   coordinates: { latitude: 20.668, longitude: -103.569, accuracy: null, capturedAt: '2026-11-18T00:00:03.000Z' },
 }
@@ -46,6 +47,8 @@ test('invalid pages, missing fields, impossible coordinates and repeated cursors
     { items: [item, item], nextCursor: null },
     { items: [item], nextCursor: 'current' },
     { items: [{ ...item, receivedAt: 'invalid' }], nextCursor: null },
+    ...[{ status: 'unknown' }, { source: 'unknown' }, { source: 'fixed_button', buttonId: null },
+      { buttonId: '' }].map(change => ({ items: [{ ...item, ...change }], nextCursor: null })),
     ...[{ latitude: 91 }, { longitude: -181 }, { accuracy: -1 }, { capturedAt: null }].map(change => ({
       items: [{ ...item, coordinates: { ...item.coordinates, ...change } }], nextCursor: null,
     })),
@@ -69,4 +72,34 @@ test('aborted page requests retain cancellation so old responses cannot update a
   controller.abort()
   const service = createHelpRequestsService({ fetchImpl: async (_url, options) => options.signal.throwIfAborted() })
   await assert.rejects(service.list({ signal: controller.signal }), { name: 'AbortError' })
+})
+
+test('status changes send cookies, CSRF and expected state without sending event data', async () => {
+  const csrfToken = 'b'.repeat(64)
+  const service = createHelpRequestsService({ fetchImpl: async (url, options) => {
+    assert.equal(url, `/api/admin/help-requests/${item.id}/status`)
+    assert.equal(options.method, 'PATCH')
+    assert.equal(options.credentials, 'include')
+    assert.equal(options.headers['X-CSRF-Token'], csrfToken)
+    assert.equal(options.headers['Content-Type'], 'application/json')
+    assert.deepEqual(JSON.parse(options.body), { status: 'in_progress', expectedStatus: 'pending' })
+    return Response.json({ id: item.id, status: 'in_progress' })
+  } })
+  assert.deepEqual(await service.updateStatus({ id: item.id, status: 'in_progress', expectedStatus: 'pending', csrfToken }), {
+    id: item.id, status: 'in_progress',
+  })
+})
+
+test('failed, conflicting, malformed and uncertain status writes never appear saved', async () => {
+  const input = { id: item.id, status: 'completed', expectedStatus: 'pending', csrfToken: 'b'.repeat(64) }
+  for (const status of [400, 401, 403, 404, 409, 503]) {
+    const service = createHelpRequestsService({ fetchImpl: async () => Response.json({ message: 'private SQL' }, { status }) })
+    await assert.rejects(service.updateStatus(input), error => error.status === status && !error.message.includes('private SQL'))
+  }
+  for (const fetchImpl of [async () => Response.json({ id: item.id, status: 'pending' }),
+    async () => Response.json({ id: 'different', status: 'completed' }),
+    async () => { throw new TypeError('network lost after commit') }]) {
+    await assert.rejects(createHelpRequestsService({ fetchImpl }).updateStatus(input), /confirmar/)
+  }
+  await assert.rejects(createHelpRequestsService().updateStatus({ ...input, csrfToken: undefined }), /preparar/)
 })

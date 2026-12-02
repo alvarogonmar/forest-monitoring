@@ -43,3 +43,81 @@
   color: #654b1c;
   line-height: 1.5;
 }
+
+.request-type {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #edf3ef;
+  color: #284d3b;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.request-type--fixed_button {
+  background: #f4eafd;
+  color: #67388a;
+}
+
+.request-status {
+  min-width: 185px;
+  max-width: 260px;
+  --status-color: #7b5418;
+  --status-background: #fff8e8;
+}
+
+.request-status--in_progress {
+  --status-color: #235d91;
+  --status-background: #eef6ff;
+}
+
+.request-status--completed {
+  --status-color: #246044;
+  --status-background: #edf7f0;
+}
+
+.request-status-label {
+  display: block;
+  margin-bottom: 5px;
+  color: #52645a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.request-status select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  background: var(--status-background);
+  color: var(--status-color);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.request-status select:focus-visible {
+  outline: 3px solid #80a994;
+  outline-offset: 3px;
+}
+
+.request-status select:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.request-status-feedback,
+.request-status-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #52645a;
+}
+
+.request-status-error {
+  color: #a12b2b;
+}

@@ -101,9 +101,11 @@ Transmission must distinguish confirmed receipt, rejection, and communication
 failure. An automatic offline queue for the Raspberry Pi is outside the
 documented MVP scope.
 
-Humidity will be modeled as timestamped measurements separately from IR
-detections. Its schema and validation range are pending the confirmed output;
-humidity measurements never increase route detection counts.
+Migration 009 prepares timestamped temperature and relative air humidity
+measurements separately from IR detections. This migration is not automatically
+applied by the application. Confirm the sensor outputs match Celsius or relative
+air humidity percent before enabling a writer; raw or soil measurements need a
+different contract. Environmental measurements never increase route counts.
 
 A physical SOS press will create a help request identified as a hardware-button
 source, distinct from a mobile-app request. The backend will authenticate the Pi
@@ -111,8 +113,11 @@ and resolve the button's preconfigured location from trusted configuration; the
 button does not need phone GPS. Device identity alone is insufficient to identify
 an IR point, humidity detector, or SOS location. Configure those sources explicitly.
 Persist the source, origin device and location snapshot with the request. This
-requires a later migration and an authenticated hardware endpoint; the current
-`help_requests` schema and mobile contract do not yet model this source.
+uses the source columns prepared in migration 010. Applying that migration does
+not configure button locations or implement ingestion. The current mobile API
+still accepts only phone requests. For the selected direct Python-to-Supabase
+prototype, the trusted writer must supply the configured location and origin
+fields; the longer-term authenticated hardware endpoint remains pending.
 
 ## Planned Test Procedure
 
