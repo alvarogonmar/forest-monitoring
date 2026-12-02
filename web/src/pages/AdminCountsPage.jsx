@@ -33,15 +33,12 @@ export default function AdminCountsPage() {
             <span className="admin-count-route-color" style={{ backgroundColor: selected.color }} aria-hidden="true" />
             {selected.name}
           </h2>
-          <p>Detecciones registradas · Ejemplo</p>
+          <p>Detecciones registradas</p>
           {count == null
             ? <DataState status="empty" emptyMessage="Todavía no hay un conteo disponible para esta ruta." />
             : <strong className="admin-count">{count}</strong>}
           <p className="admin-count-note">
             El conteo corresponde a detecciones, no a personas distintas.
-          </p>
-          <p className="admin-count-demo-note">
-            Datos ficticios de demostración, sin actualización en tiempo real.
           </p>
         </div>
         <div className="admin-count-map">
