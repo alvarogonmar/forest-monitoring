@@ -36,8 +36,59 @@
   height: 330px;
 }
 
+.occupancy-refresh { margin: 0 0 20px; font-size: 12px; color: #526758; }
+.occupancy-attention { margin-bottom: 24px; border: 1px solid #e5e7df; border-left: 4px solid #bb872e; border-radius: 16px; background: #fff; color: #213c2f; overflow: hidden; }
+.occupancy-review-header { display: flex; align-items: flex-start; gap: 14px; padding: 24px; }
+.occupancy-review-icon { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; color: #976619; background: #fbf3e4; }
+.occupancy-review-eyebrow { display: block; margin-bottom: 5px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #69766b; }
+.occupancy-review-header h2 { margin: 0; font-family: inherit; font-size: 20px; line-height: 1.35; font-weight: 700; letter-spacing: -.02em; }
+.occupancy-review-header p { margin: 7px 0 0; color: #5b695f; font-size: 13px; line-height: 1.6; }
+.occupancy-review-total { flex-shrink: 0; margin-left: auto; padding: 5px 10px; border: 1px solid #e6e9e2; border-radius: 20px; color: #5b695f; font-size: 11px; white-space: nowrap; }
+.occupancy-review-routes { list-style: none; padding: 0 24px; margin: 0; }
+.occupancy-review-routes li { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; border-top: 1px solid #e9ece6; }
+.occupancy-review-route { min-width: 0; }
+.occupancy-review-route h3 { margin: 0 0 8px; font-family: inherit; font-size: 16px; line-height: 1.4; font-weight: 650; }
+.occupancy-review-badge { display: inline-block; padding: 4px 9px; border-radius: 6px; background: #fbf3e4; color: #835d1b; font-size: 11px; font-weight: 600; }
+.occupancy-review-data-note { display: block; margin: 7px 0 0; color: #69766b; font-size: 12px; line-height: 1.5; }
+.occupancy-review-metrics { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 14px 0 0; }
+.occupancy-review-metrics dt { color: #69766b; font-size: 11px; }
+.occupancy-review-metrics dd { margin: 5px 0 0; color: #263e31; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.occupancy-review-action { display: inline-flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 18px; min-height: 42px; padding: 10px 14px; border: 1px solid #dce4d9; border-radius: 9px; color: #244e38; background: #f7f9f5; font-size: 12px; font-weight: 650; cursor: pointer; }
+.occupancy-review-action:hover { background: #edf3e9; border-color: #b9cbb3; }
+.occupancy-review-action span { font-size: 18px; line-height: 1; }
+.occupancy-detail-heading { scroll-margin-top: 24px; }
+.occupancy-detail-heading:focus-visible { outline: 2px solid #bb872e; outline-offset: 5px; border-radius: 4px; }
+.occupancy-review-detail { margin: 16px 0; padding: 18px; border: 1px solid #e5e7df; border-left: 3px solid #bb872e; border-radius: 10px; background: #fff; font-size: 13px; line-height: 1.6; }
+.occupancy-review-detail-heading { display: flex; align-items: center; gap: 9px; color: #78561c; }
+.occupancy-review-detail-heading svg { flex-shrink: 0; width: 19px; height: 19px; }
+.occupancy-review-detail p { margin: 10px 0 0; color: #405247; }
+.occupancy-review-detail .occupancy-review-explanation { padding-top: 10px; border-top: 1px solid #edf0e9; color: #69766b; font-size: 12px; }
+.occupancy-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 22px 0; }
+.occupancy-totals > div { padding: 12px 8px; background: #f0f4ee; border-radius: 10px; }
+.occupancy-totals dt { font-size: 11px; color: #526758; }
+.occupancy-totals dd { margin: 6px 0 0; font-size: 23px; font-weight: 700; }
+.occupancy-warning { padding: 16px; margin: 16px 0; border: 1px solid #e4c785; border-left: 4px solid #bd8426; border-radius: 10px; background: #fff8e8; color: #6e4a16; font-size: 13px; line-height: 1.6; }
+.occupancy-warning p { margin: 8px 0 0; }
+.occupancy-status { padding: 12px 0; font-size: 13px; color: #526758; }
+.occupancy-timing { display: grid; gap: 12px; padding: 16px 0; border-top: 1px solid #e3e9e1; }
+.occupancy-timing dt { font-size: 12px; color: #526758; }
+.occupancy-timing dd { margin: 4px 0 0; font-size: 13px; font-weight: 600; }
+.occupancy-attention button:focus-visible { outline: 3px solid #c1832a; outline-offset: 3px; }
+
 @media (max-width: 1150px) {
   .admin-count-card {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+@media (max-width: 600px) {
+  .occupancy-review-header { gap: 10px; padding: 18px 16px; flex-wrap: wrap; }
+  .occupancy-review-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .occupancy-review-header > div { flex: 1; min-width: 0; }
+  .occupancy-review-header h2 { font-size: 18px; }
+  .occupancy-review-total { margin-left: 46px; }
+  .occupancy-review-routes { padding: 0 16px; }
+  .occupancy-review-routes li { align-items: stretch; flex-direction: column; gap: 16px; padding: 18px 0; }
+  .occupancy-review-action { align-self: flex-start; }
+  .occupancy-review-detail { padding: 15px; }
 }
