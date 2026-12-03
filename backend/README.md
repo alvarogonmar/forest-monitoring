@@ -17,8 +17,9 @@ connected. The web Requests screen queries the private list with pagination and 
 refresh through the same authorized endpoint.
 The owner reported successful automatic updates after the phone-to-dashboard
 check. The protected environmental query and web Environment section read
-temperature and relative humidity from Supabase. Device ingestion, occupancy
-matching, alerts and IR/count queries remain pending. The private help-request list is implemented and covered by
+temperature and relative humidity from Supabase. The private occupancy query now
+reconstructs counts and anonymous FIFO matching from detection history. Device
+ingestion and durable background alert processing remain pending. The private help-request list is implemented and covered by
 automated tests. The owner verified authenticated listing, a second page and
 rejection of a revoked cookie against the live project. The mobile
 client now has HTTP transport; the owner reported a successful request from a
@@ -249,7 +250,7 @@ silently hide later rows. Each database query has a ten-second timeout.
 Files: `routes/admin.js`, `middleware/adminSession.js`,
 `validation/adminHelpRequests.js`, and `repositories/helpRequests.js`.
 No additional migration is required. The web Requests screen now consumes this
-endpoint; Map and Counts remain demonstrations.
+endpoint; Map remains a demonstration and Counts now reads the private occupancy endpoint.
 Automated tests use temporary local HTTP servers and simulated PostgREST responses;
 they do not write to the live project. The owner also verified the live flow:
 login and session restoration `200`, listing `200` with two first-page items,
@@ -526,6 +527,110 @@ The route/segment mapping, baseline, entry/exit matching policy and timeout rema
 to be defined. Future schema/API work must retain event history, handle inconsistent
 counts and evaluate pending deadlines without waiting for new messages. Existing
 migrations have not been rewritten; roles, occupancy and alerts need later migrations.
+
+## Live Occupancy and Review Notices
+
+`GET /api/admin/occupancy` requires the same active administrative session as the
+other private queries. It returns `{ asOf, routes, counts }`, with real route
+geometry and one summary per route: entries, exits, raw balance, estimated
+occupancy, pending/overdue entries, oldest pending entry and its review deadline.
+No device credentials, device identities or individual raw detections are exposed.
+
+The dashboard explicitly sends `reviewAfterSeconds=60` for the owner's one-minute
+test. Without this optional positive integer (maximum 86400), the API uses each
+route's existing `occupancy_timeout_seconds`. The query override is read-only and
+does not change route configuration or persisted visit deadlines.
+
+The owner confirmed the detection history was cleared before a test starting with
+an empty route. This known-empty start is required to interpret the balance as
+estimated occupancy. Existing later test events are included; they are not erased.
+Every request reads the complete detection history through paginated queries,
+using a fixed `received_at <= asOf` cutoff, exact counts and duplicate/row
+validation. Truncated, changing or malformed reads return 503 rather than a
+fabricated zero. Page caps do not silently discard events.
+
+Events are reconstructed by original `occurred_at`, preserving microsecond
+ordering. Each exit matches the oldest pending entry on the same route (FIFO).
+This is an explicit anonymous approximation, never identity tracking. Each pending
+entry is compared with its own occurrence time plus the review duration. New
+entries never reset older deadlines. A delayed exit is placed in chronological
+order on the next reconstruction. Extra exits, future event times and opposing
+events sharing an exact timestamp make the estimate uncertain (`occupancy: null`)
+and produce a data-review notice instead of silently clamping a negative balance.
+
+The Counts screen refreshes every five seconds while visible. Time passing alone
+is enough to show an amber **Revisar ruta** advisory on its next query; no new
+sensor event is needed. Matching a subsequent exit removes the current advisory.
+Potential overdue presence is not confirmation of a fall or emergency and does
+not create/resolve an SOS, play the SOS sound or trigger its global notification.
+Other routes needing review remain visible in the page's route summary.
+
+The occupancy calculation is a read-only derived view, not the future persisted
+`route_visits`/`occupancy_alerts` processor described below. It does not insert
+those rows, preserve automatically generated advisory history, run a background worker or evaluate while
+no clients are querying. Restarts reconstruct from detections. Changing the
+review threshold explicitly recomputes this view; no original detection time is
+changed. Full-history scans suit the prototype; a larger deployment needs a
+transactional snapshot/aggregation or persisted processing before scaling up.
+Administrator acknowledgements have their own persistent review log described below.
+
+Verification: deterministic tests cover one-minute boundaries without new events,
+concurrent visitors, FIFO, late exits, microseconds, excess exits, future events,
+unknown routes, server page caps, partial failure and administrative protection.
+A read-only check against the configured Supabase returned one Pino entry and one
+exit (zero pending); no remote rows or schemas were modified.
+
+## Administrative Occupancy Reviews
+
+Migration `012_create_occupancy_review_events.sql` adds an append-only review log
+and `set_occupancy_notice_review` RPC. The owner applied the migration in Supabase.
+A subsequent non-writing diagnostic confirmed the table is readable and a null
+administrator is rejected by the function before insertion. No real notices were
+acknowledged by those checks.
+
+The occupancy summary now includes stable server-generated notice keys, pending
+entry details, per-notice latest reviews, active/reviewed notice counts, per-route
+audit history and `reviewsAvailable`. Keys are SHA-256 hashes of route, condition
+type and originating detection identity (and both identities for ambiguous pairs).
+Overdue entry keys do not change during polling, time passage or later arrivals.
+Reviewing one cannot suppress another entry. Raw balance and estimated occupancy
+remain unchanged even if all notices have been reviewed.
+
+`POST /api/admin/occupancy/:routeId/reviews` accepts strictly:
+
+```json
+{
+  "noticeKey": "<64 lowercase hex characters>",
+  "action": "reviewed",
+  "expectedReviewId": null,
+  "note": null,
+  "reviewAfterSeconds": 60
+}
+```
+
+`action` may also be `reopened`; `expectedReviewId` is the latest review UUID or
+null for the first acknowledgement. Optional notes are trimmed and limited to
+500 characters. The route and notice must still exist in the reconstructed current
+state. Unknown/resolved notices return 409. The authenticated session supplies the
+administrator UUID; client identity/timestamp fields are rejected. Existing admin
+session, origin and CSRF checks protect all writes.
+
+The RPC takes a transaction-scoped advisory lock per notice, checks active admin
+membership, rejects stale expected revisions, appends an audit event and returns
+the saved receipt. Replaying an identical operation against its original previous
+revision returns the saved event, so a lost response can be retried safely. Reopen
+and acknowledgement use the same serialized path. Events retain previous review
+UUIDs and an identity revision for deterministic ordering without relying on
+display timestamps. The service role may SELECT this log and execute the scoped
+function, but has no direct INSERT/UPDATE/DELETE grants on the log. RLS is enabled;
+anon/authenticated have no direct access.
+
+The log snapshots detection UUIDs without a detection foreign key, preserving audit
+history if the owner clears test detections later. It references the route and
+admin user. Reviews do not alter `detections`, `route_visits`, occupancy balances,
+or SOS requests. An active reviewed condition can be reopened; historical resolved
+conditions remain visible in the audit log. Missing table/function migration is
+reported explicitly; a review read failure never silently resurrects old alerts.
 
 ## Database Setup — Occupancy Configuration
 

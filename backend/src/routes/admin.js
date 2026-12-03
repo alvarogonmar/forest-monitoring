@@ -4,10 +4,24 @@ import { requireAdmin, requireAdminWrite } from '../middleware/adminSession.js';
 import { validateAdminHelpRequests } from '../validation/adminHelpRequests.js';
 import { validateHelpRequestStatus } from '../validation/helpRequestStatus.js';
 import { validateEnvironmentReadings } from '../validation/environmentReadings.js';
+import { validateOccupancy, validateOccupancyReview } from '../validation/occupancy.js';
 
-export function createAdminRouter({ authService, helpRequestsRepository, environmentReadingsRepository, allowedOrigins = [] }) {
+export function createAdminRouter({ authService, helpRequestsRepository, environmentReadingsRepository, occupancyRepository, allowedOrigins = [] }) {
     const router = Router();
     router.use(requireAdmin(authService));
+    router.get('/occupancy', async (request, response) => {
+        const options = validateOccupancy(request.query);
+        if (!occupancyRepository) {
+            throw new ApiError(503, 'PERSISTENCE_UNAVAILABLE', 'La consulta de ocupación no está disponible.');
+        }
+        response.json(await occupancyRepository.summary(options));
+    });
+    router.post('/occupancy/:routeId/reviews', requireAdminWrite(allowedOrigins), async (request, response) => {
+        if (!request.is('application/json')) throw new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Envía la revisión en formato JSON.');
+        const input = validateOccupancyReview(request.params.routeId, request.body);
+        if (!occupancyRepository) throw new ApiError(503, 'PERSISTENCE_UNAVAILABLE', 'No pudimos guardar la revisión.');
+        response.json(await occupancyRepository.review(input, request.adminSession.user.id));
+    });
     router.get('/environment-readings', async (request, response) => {
         const filters = validateEnvironmentReadings(request.query);
         if (!environmentReadingsRepository) {

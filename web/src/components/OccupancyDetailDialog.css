@@ -1,0 +1,42 @@
+.occupancy-dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); padding: 0; border: 1px solid #e0e6db; border-radius: 20px; color: #203e2e; background: #fff; box-shadow: 0 24px 90px #17312240; }
+.occupancy-dialog::backdrop { background: #13251ccc; backdrop-filter: blur(3px); }
+.occupancy-dialog-content { padding: 28px; }
+.occupancy-dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.occupancy-dialog-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #68786a; }
+.occupancy-dialog-header h2 { margin: 8px 0 0; font-size: 27px; line-height: 1.2; }
+.occupancy-dialog-close { width: 38px; height: 38px; flex-shrink: 0; padding: 0; border: 0; border-radius: 50%; background: #eff3ed; color: #244a34; font-size: 26px; cursor: pointer; }
+.occupancy-dialog-content > p { font-size: 13px; line-height: 1.6; }
+.occupancy-dialog-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 22px 0; }
+.occupancy-dialog-summary > div { padding: 14px 12px; border-radius: 10px; background: #f2f5ef; }
+.occupancy-dialog-summary dt { color: #617261; font-size: 11px; }
+.occupancy-dialog-summary dd { margin: 8px 0 0; font-size: 25px; font-weight: 700; }
+.occupancy-dialog h3 { margin: 24px 0 12px; font-family: inherit; font-size: 16px; }
+.occupancy-dialog-events { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.occupancy-dialog-events li { padding: 18px; border: 1px solid #e2e7de; border-radius: 12px; }
+.occupancy-dialog-event-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+.occupancy-dialog-badge { padding: 4px 8px; border-radius: 6px; background: #fbf2df; color: #815a18; font-size: 11px; }
+.occupancy-dialog-badge.is-reviewed { background: #eaf3e6; color: #315c35; }
+.occupancy-dialog-events dl { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 16px 0; }
+.occupancy-dialog-events dt { font-size: 11px; color: #68786a; }
+.occupancy-dialog-events dd { margin: 5px 0 0; font-size: 12px; font-weight: 600; }
+.occupancy-dialog-action, .occupancy-dialog-confirm-actions button { min-height: 40px; padding: 9px 13px; border: 1px solid #d8e2d3; border-radius: 8px; background: #f6f9f3; color: #244a34; cursor: pointer; font-size: 12px; font-weight: 650; }
+.occupancy-dialog-muted { color: #68786a; font-size: 12px; line-height: 1.6; }
+.occupancy-dialog-warning, .occupancy-dialog-success { padding: 12px 15px; border-radius: 9px; font-size: 13px; line-height: 1.6; }
+.occupancy-dialog-warning { color: #785820; background: #fff6e4; }
+.occupancy-dialog-success { color: #315c35; background: #edf5e8; }
+.occupancy-dialog-confirm { margin: 20px 0; padding: 20px; border: 1px solid #dccda8; border-radius: 12px; background: #fffdf7; }
+.occupancy-dialog-confirm h3 { margin: 0 0 10px; }
+.occupancy-dialog-confirm p { font-size: 13px; line-height: 1.6; }
+.occupancy-dialog-confirm label { display: block; margin: 16px 0 8px; font-size: 12px; font-weight: 600; }
+.occupancy-dialog-confirm label span { color: #68786a; font-weight: 400; }
+.occupancy-dialog-confirm textarea { width: 100%; resize: vertical; padding: 10px 12px; border: 1px solid #d5dfcf; border-radius: 8px; font: inherit; font-size: 13px; }
+.occupancy-dialog-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.occupancy-dialog-confirm-actions .occupancy-dialog-primary { color: white; background: #244e38; border-color: #244e38; }
+.occupancy-dialog-history { margin-top: 24px; padding-top: 18px; border-top: 1px solid #e2e7de; font-size: 13px; }
+.occupancy-dialog-history summary { cursor: pointer; font-weight: 600; }
+.occupancy-dialog-history ol { padding-left: 20px; }
+.occupancy-dialog-history li { padding: 12px 0; }
+.occupancy-dialog-history p { margin: 5px 0; font-size: 12px; line-height: 1.5; color: #68786a; overflow-wrap: anywhere; }
+.occupancy-dialog button:disabled { opacity: .55; cursor: wait; }
+.occupancy-dialog button:focus-visible, .occupancy-dialog textarea:focus-visible, .occupancy-dialog summary:focus-visible { outline: 3px solid #b88935; outline-offset: 3px; }
+@media (max-width: 600px) { .occupancy-dialog-content { padding: 20px 16px; } .occupancy-dialog-header h2 { font-size: 23px; } .occupancy-dialog-summary { gap: 6px; } .occupancy-dialog-summary > div { padding: 12px 8px; } .occupancy-dialog-events li, .occupancy-dialog-confirm { padding: 14px; } }

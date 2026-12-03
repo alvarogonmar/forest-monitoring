@@ -49,9 +49,12 @@ not evidence that a particular person has left or is missing.
 An excess exit, duplicate event, delayed/out-of-order event, restart or sensor
 failure must not silently produce a negative count or be treated as proof of a
 missing person. Keep the event history and signal inconsistent/uncertain state.
-The backend alert evaluator must run even when no new sensor message arrives,
-persist deadlines/state across restarts, and deduplicate alerts. No such evaluator,
-matching policy or alert schema has been implemented yet.
+The future persistent backend alert evaluator must run even when no new sensor
+message arrives, persist deadlines/state across restarts, and deduplicate alerts.
+The administrative Counts view now reconstructs FIFO entry/exit matches from
+`detections` and shows a possible-overdue advisory after a one-minute test timeout.
+It evaluates on each dashboard query, including when no new events arrive, but
+does not write `route_visits`/`occupancy_alerts` or run an independent worker.
 
 One `devices` row will represent this Pi. Its permitted IR monitoring points will
 be associated through `device_sensor_points`. Existing device tables already

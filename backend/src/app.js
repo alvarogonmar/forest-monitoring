@@ -6,7 +6,7 @@ import { createAuthRouter } from './routes/auth.js';
 import { createAdminRouter } from './routes/admin.js';
 
 export function createApp({ routesRepository = null, helpRequestsRepository = null,
-    environmentReadingsRepository = null, adminAuth = null, allowedOrigins = [], secureCookies = false } = {}) {
+    environmentReadingsRepository = null, occupancyRepository = null, adminAuth = null, allowedOrigins = [], secureCookies = false } = {}) {
     const app = express();
     app.disable('x-powered-by');
     app.use(cors({ origin: allowedOrigins, credentials: true,
@@ -19,7 +19,7 @@ export function createApp({ routesRepository = null, helpRequestsRepository = nu
     app.use(express.json({ limit: '16kb' }));
     app.use('/api/auth', createAuthRouter({ authService: adminAuth, allowedOrigins, secureCookies }));
     app.use('/api/admin', createAdminRouter({ authService: adminAuth, helpRequestsRepository,
-        environmentReadingsRepository, allowedOrigins }));
+        environmentReadingsRepository, occupancyRepository, allowedOrigins }));
 
     // Process liveness only: this does not confirm database connectivity.
     app.get('/api/health', (_request, response) => {

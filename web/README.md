@@ -1,7 +1,121 @@
 # Website and Dashboard — Forest Monitoring
 
-Public website for exploring routes and an authenticated dashboard. Help requests
-and environmental readings come from the API; sensor maps and counts still use demonstration data. See the [main README](../README.md) for the
+## Live Route Counts
+
+Counts now uses the private `GET /api/admin/occupancy?reviewAfterSeconds=60`
+endpoint instead of fixed demo totals. It displays **Personas estimadas en la
+ruta**, entry/exit totals and the raw recorded balance, based on an initially
+empty test route confirmed by the owner. The first route with detections is
+selected initially; the route selector allows switching normally.
+
+Every five seconds while visible, the screen replaces its summary with a fresh
+reconstruction of the complete history. Existing events are kept, never added
+again to an old total. Each exit matches the oldest anonymous pending entry on
+its route. After one minute without a matched exit, a **Revisión recomendada**
+card with an amber accent appears, with route-level pending entries, elapsed time
+in minutes/seconds, review threshold and a **Ver detalle de la ruta** button.
+The button selects the route and opens its detail dialog. The detail notice is
+titled **Tiempo de permanencia excedido** and includes a short verification note.
+Technical baseline and reconstruction explanations are documented here rather
+than shown below the count. New entries do
+not reset older deadlines, and a later matched exit removes the current notice.
+Other routes requiring review have selectable notices above the main card.
+
+This is a possible-overdue advisory, not proof of a fall or confirmed emergency.
+It does not create an SOS or use SOS audio/notifications. Excess exits, future
+timestamps and ambiguous ordering show an uncertain estimate and a data-review
+explanation. Failed refreshes mark the last successful data as stale. Signed-out
+users cannot access the endpoint.
+
+The one-minute threshold is an explicit test override in `occupancyService.js`;
+it does not update Supabase route configuration. Reading counts uses the existing
+tables; administrative reviews additionally require migration 012, described below.
+Detection history is read only. Advisory state is reconstructed on query, not
+written to `route_visits` or `occupancy_alerts`; no independent background worker
+or historical advisory log is implemented by this screen.
+
+## Occupancy Detail and Administrative Reviews
+
+**Ver detalle de la ruta** opens a modal dialog showing the selected route,
+estimated occupancy, pending entries, elapsed times and outstanding notices.
+The button remains available after notices are reviewed. The redundant
+**Saldo registrado** tile has been removed from the page.
+
+Each active notice can be marked **Marcar como revisado** after an explicit
+confirmation with an optional note (maximum 500 characters). This hides that
+notice without inserting an exit, changing occupancy, deleting detections or
+acknowledging any other entry. New overdue entries retain independent notices.
+Reviewed active notices offer **Reactivar aviso** with confirmation. The dialog's
+history records every review/reopen, administrator UUID, timestamp and note;
+resolved notices remain in that history but cannot be reactivated unless the
+underlying condition is currently active.
+
+Persistence requires migration `012_create_occupancy_review_events.sql`. The
+owner applied it in Supabase; a read-only check confirmed the table is readable
+and the function rejects a null administrator before any insertion. Only the
+server supplies the administrator identity. Writes use the existing admin cookie,
+trusted-origin validation and CSRF token, plus an expected review UUID for conflict
+detection. Unknown/failed outcomes trigger a refresh, never a false saved state.
+Missing migration keeps counts visible and disables saving with an explanation;
+other database failures are not treated as an empty review history.
+
+Browser verification used a local simulated API: open, confirm with note,
+acknowledge, preserve occupancy, reload without restoring the alert, reopen and
+inspect both history entries. This did not acknowledge real sensor events.
+
+## New Help-Request Alerts
+
+Signed-in administrators receive persistent in-page notices across both public and
+administrative routes. On `/admin/solicitudes` the notice is styled as a help alert;
+elsewhere it includes a link to the requests page. Viewing requests, navigating,
+changing their administrative status or switching tabs does not dismiss notices.
+Close an individual notice or use the × button to dismiss all displayed notices.
+Dismissal does not modify a request's administrative status.
+
+The floating sound button displays only a speaker icon, crossed out when muted.
+The button expands to show its text on hover or keyboard focus, without relying on
+the browser's native tooltip. Its accessible name describes the state and action
+to screen readers. Click it to enable and test a short chime. Each newly detected batch
+plays once; existing requests at initial startup and restored notices stay silent.
+The browser needs this user interaction for audio, including after reloading.
+The sound can be muted without disabling visual notices.
+
+The global monitor queries the existing authenticated listing every five seconds,
+including while the tab is hidden. It follows pagination to catch bursts larger
+than six requests, retries temporary failures without advancing its baseline and
+rechecks the session after authorization failures. Background browser throttling,
+tab suspension or OS sleep can delay detection/audio; returning to the tab triggers
+an immediate catch-up. No OS notifications, push subscriptions or service workers
+are used. Closing the page stops monitoring.
+
+Pending summaries and the last observed IDs are saved in per-user `sessionStorage`
+to survive reloads in the same tab. No GPS coordinates or credentials are saved.
+Storage restrictions fall back to memory with an explanatory notice. Signed-out
+visitors never start this monitor or see its controls.
+
+Manual verification with a signed-in test administrator:
+
+1. Enable sound and confirm the sample chime. Existing requests must stay silent.
+2. Create a test request from mobile or a configured writer. Confirm one chime and
+   a persistent alert on Solicitudes; automatic refresh must not repeat the sound.
+3. Navigate to Mapa and then Inicio. Confirm the notice persists and links back to
+   Solicitudes; navigation and opening that page must not dismiss it.
+4. Switch to another tab and create another test request. Only audio should be
+   heard outside the page; return to find both notices waiting.
+5. Reload, dismiss one notice, reload again and confirm only the remaining notice
+   persists. Close all, then refresh: dismissed notices must not return.
+6. Mute sound and create another request: the visual notice must still appear.
+7. Sign out and confirm monitoring and controls disappear.
+
+Verified with 40 passing web tests, ESLint and the production build. A local
+browser preview with a fake authenticated API confirmed audio activation, arrival
+notices, public/admin route navigation, persistence after reload, explicit
+dismissal and removal on logout. This preview did not connect to Supabase or
+create real SOS requests; physical speaker output and background suspension
+behavior still depend on the target browser/device.
+
+Public website for exploring routes and an authenticated dashboard. Help requests,
+environmental readings and occupancy come from the API; sensor maps still use demonstration data. See the [main README](../README.md) for the
 system structure, architecture, technical decisions, and navigation.
 
 ## Requirements
@@ -84,7 +198,8 @@ npm run preview
 4. If more than 6 rows exist, test Siguiente, Anterior and Actualizar. Refresh
    returns to the first page. Fewer rows correctly leave Siguiente disabled.
 5. Confirm the list reports service failures instead of displaying fictional rows
-   or pretending that storage is empty. Map and Counts still use demo fixtures.
+   or pretending that storage is empty. The administrative Map still uses demo
+   fixtures; Counts reads real detection history and route geometry.
 6. Change scenarios to check loading, empty results, and errors.
 7. Review the screens at viewport widths of 360 and 1280 px.
 
@@ -97,7 +212,8 @@ Keep OpenStreetMap attribution visible and follow its
 
 ## Integration Status
 
-Routes, sensor maps and counts still use `src/services/dataService.js`.
+Public routes and sensor maps still use `src/services/dataService.js`.
+Counts uses `src/services/occupancyService.js` for real entry/exit summaries.
 `AdminRequestsPage.jsx` instead uses `src/services/helpRequestsService.js` to
 query the private API. Pages use `useAsyncData` for loading, errors and cancellation.
 
@@ -125,7 +241,7 @@ The sidebar logout button remains beside the session information. It posts to
 `/api/auth/logout` with the current CSRF token and clears in-memory session state
 only after server confirmation or an already-expired session. It is not moved to
 the public header. Credentials and tokens are never saved to browser storage.
-Map and Counts continue to use fictional data. Requests uses the private API.
+Map continues to use fictional data. Requests and Counts use the private API.
 
 Login failures appear above the submit button in a red alert with an icon and
 heading; keyboard focus moves to the alert. Loading text remains a separate status.

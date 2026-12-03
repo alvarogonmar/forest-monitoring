@@ -5,6 +5,7 @@ import { createHelpRequestsRepository } from './repositories/helpRequests.js';
 import { createEnvironmentReadingsRepository } from './repositories/environmentReadings.js';
 import { createAdminSessionsRepository } from './repositories/adminSessions.js';
 import { createAdminAuth } from './services/adminAuth.js';
+import { createOccupancyRepository } from './repositories/occupancy.js';
 
 const portText = process.env.PORT ?? '3001';
 if (!/^[1-9]\d{0,4}$/.test(portText) || Number(portText) > 65535) {
@@ -29,10 +30,11 @@ if (!supabase) {
 const routesRepository = supabase ? createRoutesRepository(supabase) : null;
 const helpRequestsRepository = supabase ? createHelpRequestsRepository(supabase) : null;
 const environmentReadingsRepository = supabase ? createEnvironmentReadingsRepository(supabase) : null;
+const occupancyRepository = supabase ? createOccupancyRepository(supabase) : null;
 const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? '').split(',').map(value => value.trim()).filter(Boolean);
 const adminAuth = supabase ? createAdminAuth({ repository: createAdminSessionsRepository(supabase), verifyPassword }) : null;
 if (!verifyPassword) console.log('Login pendiente: configura SUPABASE_PUBLISHABLE_KEY en backend/.env.');
-const server = createApp({ routesRepository, helpRequestsRepository, environmentReadingsRepository, allowedOrigins,
+const server = createApp({ routesRepository, helpRequestsRepository, environmentReadingsRepository, occupancyRepository, allowedOrigins,
     adminAuth, secureCookies: process.env.NODE_ENV === 'production' }).listen(port, host, () => {
     console.log(`Forest API disponible en http://${host}:${port}/api/health`);
 });

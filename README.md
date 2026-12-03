@@ -59,15 +59,15 @@ and validates real persisted receipts; the owner confirmed the basic flow on a
 physical iPhone, receipt restoration and retry after a backend outage. Local
 storage currently uses AsyncStorage; the planned SQLite migration remains pending.
 The API reads public routes and persists help requests in Supabase. The website
-uses the private API for help requests with automatic refresh; routes, sensor maps and counts still use
-demonstration data. Administrative session endpoints are implemented;
+uses the private API for help requests and route occupancy with automatic refresh;
+public routes and sensor maps still use demonstration data. Administrative session endpoints are implemented;
 login/session lifecycle was verified against the live project. A private, paginated
 help-request listing is implemented with automated coverage; the owner verified
 live listing, a second page and denial after session revocation. The web login
 form, session restoration, protected frontend routes, profile navigation and logout
 are connected. The updated browser session flow has simulated-account coverage;
 the owner also confirmed automatic updates after the phone-to-dashboard check.
-Environment now queries real temperature and humidity through the private API, with latest-reading cards and paginated history. IR/count data, hardware ingestion and alert processing remain pending.
+Environment now queries real temperature and humidity through the private API, with latest-reading cards and paginated history. Counts reconstructs estimated occupancy from real entry/exit history, with FIFO matching and a one-minute test review notice for overdue pending entries. Hardware ingestion and persisted background alert processing remain pending.
 Receipt confirms storage, not human attendance.
 
 ### 1. Mobile App
@@ -213,8 +213,8 @@ More information is available in the [mobile app README](mobile/README.md).
 The public website allows exploring preloaded routes without signing in. The
 administrative dashboard is designed to display sensor points, counts by route,
 and help requests. Login, session restoration, route protection and logout are
-connected to the API. Requests displays paginated server data with automatic refresh; routes, sensor maps
-and counts still use fictional fixtures.
+connected to the API. Requests displays paginated server data with automatic refresh;
+Counts reconstructs real entry/exit history. Public routes and sensor maps still use fictional fixtures.
 
 The website is developed with **React and JavaScript**, using **Vite** for
 development and builds, **React Router** for routing, and **Leaflet with React
@@ -296,7 +296,7 @@ pages and nested routes to share the dashboard layout.
 | `/login`             | Administrator login with session restoration. |
 | `/admin`             | Redirect to `/admin/mapa`.             |
 | `/admin/mapa`        | Demonstration sensor map.              |
-| `/admin/conteos`     | Demonstration counts by route.         |
+| `/admin/conteos`     | Real estimated occupancy and review notices by route. |
 | `/admin/solicitudes` | Real received requests with pagination.       |
 | `/admin/ambiente` | Latest environmental readings and paginated history. |
 | `/nuestra-app` | Mobile app walkthrough with scroll-linked phone illustrations. |
@@ -422,8 +422,10 @@ AsyncStorage y la migración a SQLite sigue pendiente. La API consulta rutas y
 guarda solicitudes en Supabase. La web ya conecta login, sesión, cierre y listado
 privado de solicitudes con paginación y actualización automática. Se verificó el ciclo real de sesión y el
 endpoint; el usuario confirmó el recorrido teléfono → panel y el guardado de estados administrativos. Ambiente consulta temperatura y humedad reales con tarjetas e historial paginado.
-Rutas, mapa de sensores y conteos conservan datos de demostración; el hardware y
-las alertas siguen pendientes. El recibo acredita
+Conteos calcula la ocupación estimada con entradas y salidas reales, emparejamiento
+anónimo FIFO y un aviso de revisión tras 1 minuto de prueba sin salida asociada.
+Rutas públicas y mapa de sensores conservan datos de demostración; la ingesta por
+API del hardware y las alertas persistentes en segundo plano siguen pendientes. El recibo acredita
 almacenamiento, no atención humana.
 
 ### 1. Aplicación móvil
@@ -566,8 +568,9 @@ Más información en el [README de la app móvil](mobile/README.md).
 La web pública permite explorar rutas precargadas sin iniciar sesión. El panel
 administrativo está diseñado para consultar puntos de sensores, conteos por ruta
 y solicitudes de ayuda. Login, restauración, rutas protegidas y cierre están
-conectados a la API. Solicitudes consulta datos reales con paginación y actualización automática; rutas,
-mapas de sensores y conteos conservan datos ficticios.
+conectados a la API. Solicitudes consulta datos reales con paginación y actualización automática;
+Conteos reconstruye la ocupación con entradas y salidas reales. Las rutas públicas y
+los mapas de sensores conservan datos ficticios.
 
 La web está desarrollada con **React y JavaScript**, utiliza **Vite** para desarrollo
 y compilación, **React Router** para las rutas y **Leaflet con React Leaflet** para
@@ -649,7 +652,7 @@ páginas y rutas anidadas para compartir el layout del panel.
 | `/login`             | Acceso de administrador con restauración de sesión. |
 | `/admin`             | Redirección a `/admin/mapa`.                       |
 | `/admin/mapa`        | Mapa de sensores de demostración.                  |
-| `/admin/conteos`     | Conteos por ruta de demostración.                  |
+| `/admin/conteos`     | Ocupación estimada real y avisos de revisión por ruta. |
 | `/admin/solicitudes` | Solicitudes reales recibidas con paginación.             |
 | `/admin/ambiente` | Últimas lecturas ambientales e historial paginado. |
 | `/nuestra-app` | Presentación de la app con teléfonos animados al hacer scroll. |
