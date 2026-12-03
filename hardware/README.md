@@ -11,8 +11,13 @@ prototype. Use [the Claude handoff](../backend/RASPBERRY_CLAUDE_HANDOFF.md) to a
 the teammate's existing Raspberry program. The longer-term API ingestion path is
 still pending; the plan below must not be mistaken for an implemented endpoint.
 
-This folder contains documentation; no sensor-reading or transmission program
-has been implemented yet. Installation and execution commands are not available.
+The Raspberry Pi program is in [`raspberry/`](raspberry/). It reads two IR sensors
+(entry/exit), a DHT11 (temperature and humidity) and a fixed SOS button, queues events
+locally (SQLite) and writes them to Supabase with retries and duplicate protection.
+Installation, configuration and execution commands are in
+[`raspberry/INSTALAR.md`](raspberry/INSTALAR.md) (in Spanish). Detections and
+temperature/humidity were tested against the real database; the SOS button is covered by
+automated tests and still needs a real press. The third IR sensor is not in use.
 
 ## Pending Materials and Configuration
 

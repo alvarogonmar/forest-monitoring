@@ -20,6 +20,11 @@ coverage/
 # Logs
 *.log
 
+# Raspberry Pi local queue and device credential
+hardware/raspberry/*.db
+hardware/raspberry/cola.db*
+hardware/raspberry/.device_token
+
 # Python caches and virtual environments
 __pycache__/
 *.py[cod]
