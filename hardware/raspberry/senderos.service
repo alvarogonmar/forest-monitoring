@@ -1,0 +1,16 @@
+[Unit]
+Description=Detector de pasos Mas Bosque
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Cambia "pi" por tu usuario (por ejemplo ingenierinis) y la ruta si es otra.
+User=pi
+WorkingDirectory=/home/pi/senderos
+ExecStart=/home/pi/senderos/venv/bin/python /home/pi/senderos/senderos_detector.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+# Dependencias de Python para la Raspberry Pi (Raspberry Pi OS)
+requests>=2.28
+# gpiozero y lgpio/RPi.GPIO vienen con Raspberry Pi OS; con venv usa --system-site-packages
+gpiozero
+# Opcional: solo si el DHT11 se lee por librería en vez del driver del kernel
+# adafruit-circuitpython-dht
